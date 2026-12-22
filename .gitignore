@@ -1,12 +1,16 @@
-# Python virtual environment
+
+# Python virtual environments
 .venv/
+venv/
 
 # Python cache files
 __pycache__/
 *.py[cod]
+*.pyc
 
 # Environment variables and secrets
 .env
+frontend/.env
 
 # Test and coverage files
 .pytest_cache/
@@ -21,3 +25,14 @@ eval/predictions/
 eval/heldout_predictions/
 eval/predictions_before_date_fix/
 eval/category_prompt_backup/
+
+# Uploaded files
+uploads/
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+
+# Other Node.js dependencies and build output
+**/node_modules/
+**/dist/

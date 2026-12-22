@@ -1,0 +1,12 @@
+
+{
+  "en": {
+    "voice": true
+  },
+  "hi": {
+    "voice": false
+  },
+  "te": {
+    "voice": false
+  }
+}
