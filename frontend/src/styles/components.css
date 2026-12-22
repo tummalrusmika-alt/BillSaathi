@@ -1,0 +1,19 @@
+.upload-box,
+.summary {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: 0 3px 12px #00000010;
+}
+
+.loading {
+  text-align: center;
+  color: #16877c;
+  font-weight: bold;
+}
+
+label {
+  display: block;
+  margin: 15px 0;
+}
