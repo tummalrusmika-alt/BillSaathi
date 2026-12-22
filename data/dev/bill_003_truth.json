@@ -1,0 +1,61 @@
+{
+  "bill": {
+    "hospital": "City Care Hospital 3",
+    "bill_no": "B003",
+    "admission_date": "2026-12-20",
+    "discharge_date": "2026-12-22",
+    "items": [
+      {
+        "id": "i1",
+        "category": "Room",
+        "description": "General ward bed charges",
+        "date": "2026-12-20",
+        "qty": 2,
+        "unit_rate": "1500.00",
+        "amount": "3000.00",
+        "confidence": 1.0
+      },
+      {
+        "id": "i2",
+        "category": "Consultation",
+        "description": "Doctor consultation",
+        "date": "2026-12-20",
+        "qty": 1,
+        "unit_rate": "800.00",
+        "amount": "800.00",
+        "confidence": 1.0
+      },
+      {
+        "id": "i3",
+        "category": "Lab",
+        "description": "Complete blood count",
+        "date": "2026-12-20",
+        "qty": 1,
+        "unit_rate": "500.00",
+        "amount": "500.00",
+        "confidence": 1.0
+      },
+      {
+        "id": "i4",
+        "category": "Pharmacy",
+        "description": "Prescribed medicines",
+        "date": "2026-12-21",
+        "qty": 1,
+        "unit_rate": "700.00",
+        "amount": "700.00",
+        "confidence": 1.0
+      }
+    ],
+    "subtotal": "5000.00",
+    "discount": "0.00",
+    "tax": "0.00",
+    "grand_total": "5000.00",
+    "advance": "1000.00",
+    "balance": "4000.00"
+  },
+  "expected_flags": [],
+  "calc_total": "0.00",
+  "clarify_total": "0.00",
+  "legit_note": null,
+  "obscured_fields": []
+}
