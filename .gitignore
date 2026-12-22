@@ -1,0 +1,23 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local VS Code settings
+.vscode/
+
+# Generated evaluation predictions and backups
+eval/predictions/
+eval/heldout_predictions/
+eval/predictions_before_date_fix/
+eval/category_prompt_backup/

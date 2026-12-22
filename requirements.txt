@@ -1,0 +1,5 @@
+pydantic==2.14.4
+pymupdf
+pillow
+google-genai==3.12.0
+python-dotenv
