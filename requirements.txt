@@ -1,12 +1,21 @@
 
+# Shared backend dependencies
 fastapi
 uvicorn[standard]
-pydantic
+pydantic==2.14.4
 python-multipart
-pytest
 httpx
-pypdf
 
-pytesseract
-Pillow
+# Testing
+pytest
+
+# PDF and image processing
+pymupdf
+pypdf
 pypdfium2
+pillow
+pytesseract
+
+# Google AI extraction
+google-genai==3.12.0
+python-dotenv

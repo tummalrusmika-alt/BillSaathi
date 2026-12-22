@@ -1,0 +1,9 @@
+{
+  "max_file_mb": 10,
+  "max_pages": 10,
+  "accepted_types": [
+    "application/pdf",
+    "image/jpeg",
+    "image/png"
+  ]
+}
