@@ -14,6 +14,9 @@ from pydantic import ValidationError
 from schemas import Bill
 from .bill_service import calculate_bill_hash, verify_bill_hash
 from .rules import run_audit
+from tts.router import router as tts_router
+from dotenv import load_dotenv
+load_dotenv()
 
 
 app = FastAPI(
@@ -21,6 +24,7 @@ app = FastAPI(
     description="Hospital bill understanding and clarification",
     version="2.0.0",
 )
+app.include_router(tts_router)
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
 MAX_PAGES = 10
@@ -31,7 +35,7 @@ ALLOWED_MIME = {
     "image/png",
 }
 
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 
 def error_response(status, code, message_key, details=None):
@@ -155,7 +159,6 @@ Rules:
         ],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
-            temperature=0,
         ),
     )
 
