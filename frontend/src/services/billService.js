@@ -32,4 +32,33 @@ export function generateLetter(data) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
+} 
+
+export async function generateSpeech(text, lang = "en") {
+  const API_URL =
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+
+  const response = await fetch(`${API_URL}/tts`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ text, lang }),
+  });
+
+  if (!response.ok) {
+    let message = "Voice is not available right now.";
+
+    try {
+      const error = await response.json();
+      message =
+        error?.detail?.error?.message_key || message;
+    } catch {
+      // Keep the fallback message.
+    }
+
+    throw new Error(message);
+  }
+
+  return response.blob();
 }
