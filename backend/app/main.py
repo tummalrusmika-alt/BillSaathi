@@ -1,16 +1,27 @@
+
+import re
+import uuid
+from pathlib import Path
+
+from fastapi import FastAPI, UploadFile, File, HTTPException
+from pypdf import PdfReader
+
 from backend.app.charge_analyzer import analyze_charges
 from backend.app.ocr_service import extract_text_with_ocr
-import re
-from fastapi import FastAPI, UploadFile, File, HTTPException
-from pathlib import Path
-from pypdf import PdfReader
-import uuid
+
+# TTS router integration
+from tts.router import router as tts_router
+
 
 app = FastAPI(
     title="BillSaathi API",
     description="AI-powered bill understanding and assistance",
     version="1.0.0"
 )
+
+# Register TTS router exactly once
+app.include_router(tts_router)
+
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -59,19 +70,34 @@ async def upload_bill(file: UploadFile = File(...)):
     content = await file.read(MAX_FILE_SIZE + 1)
 
     if not content:
-        raise HTTPException(status_code=400, detail="File is empty")
+        raise HTTPException(
+            status_code=400,
+            detail="File is empty"
+        )
 
     if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(status_code=413, detail="File exceeds 10 MB")
+        raise HTTPException(
+            status_code=413,
+            detail="File exceeds 10 MB"
+        )
 
     valid_signature = (
         (extension == ".pdf" and content.startswith(b"%PDF-"))
-        or (extension == ".png" and content.startswith(b"\x89PNG\r\n\x1a\n"))
-        or (extension in [".jpg", ".jpeg"] and content.startswith(b"\xff\xd8\xff"))
+        or (
+            extension == ".png"
+            and content.startswith(b"\x89PNG\r\n\x1a\n")
+        )
+        or (
+            extension in [".jpg", ".jpeg"]
+            and content.startswith(b"\xff\xd8\xff")
+        )
     )
 
     if not valid_signature:
-        raise HTTPException(status_code=400, detail="Invalid file content")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid file content"
+        )
 
     file_id = str(uuid.uuid4())
     saved_name = file_id + extension
@@ -96,12 +122,18 @@ def extract_bill(file_id: str):
     try:
         valid_id = str(uuid.UUID(file_id))
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid file ID")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid file ID"
+        )
 
     file_path = UPLOAD_DIR / f"{valid_id}.pdf"
 
     if not file_path.exists():
-        raise HTTPException(status_code=404, detail="PDF bill not found")
+        raise HTTPException(
+            status_code=404,
+            detail="PDF bill not found"
+        )
 
     try:
         reader = PdfReader(str(file_path))
@@ -112,10 +144,10 @@ def extract_bill(file_id: str):
                 detail="Password-protected PDFs are not supported"
             )
 
-        extracted_pages = []
-
-        for page in reader.pages:
-            extracted_pages.append(page.extract_text() or "")
+        extracted_pages = [
+            page.extract_text() or ""
+            for page in reader.pages
+        ]
 
         full_text = "\n".join(extracted_pages).strip()
 
@@ -136,15 +168,15 @@ def extract_bill(file_id: str):
 
     except HTTPException:
         raise
+
     except Exception:
         raise HTTPException(
             status_code=400,
             detail="Could not read this PDF file"
         )
-    
+
+
 # STEP 3: Automatically identify bill details
-
-
 @app.post("/analyze-bill/{file_id}")
 def analyze_bill(file_id: str):
 
@@ -156,7 +188,6 @@ def analyze_bill(file_id: str):
             detail="Invalid file ID"
         )
 
-    # Find the uploaded bill with any allowed extension
     file_path = None
 
     for extension in ALLOWED_TYPES:
@@ -174,9 +205,7 @@ def analyze_bill(file_id: str):
 
     text = ""
 
-    # First try normal PDF text extraction
     if file_path.suffix.lower() == ".pdf":
-
         try:
             reader = PdfReader(str(file_path))
 
@@ -197,9 +226,7 @@ def analyze_bill(file_id: str):
         except Exception:
             text = ""
 
-    # Use OCR for images or PDFs without readable text
     if not text.strip():
-
         try:
             text = extract_text_with_ocr(file_path)
 
@@ -221,7 +248,6 @@ def analyze_bill(file_id: str):
                 detail="Bill file not found"
             )
 
-    # Extract bill information
     def find_value(pattern):
         match = re.search(
             pattern,
@@ -260,6 +286,8 @@ def analyze_bill(file_id: str):
         "bill_details": details
     }
 
+
+# STEP 4: Analyze charges
 @app.post("/analyze-charges/{file_id}")
 def analyze_bill_charges(file_id: str):
 
@@ -302,23 +330,41 @@ def analyze_bill_charges(file_id: str):
                 page.extract_text() or ""
                 for page in reader.pages
             )
+
         except HTTPException:
             raise
+
         except Exception:
             text = ""
 
     if not text.strip():
         try:
             text = extract_text_with_ocr(file_path)
+
         except ValueError as error:
-            raise HTTPException(status_code=400, detail=str(error))
+            raise HTTPException(
+                status_code=400,
+                detail=str(error)
+            )
+
         except RuntimeError as error:
-            raise HTTPException(status_code=502, detail=str(error))
+            raise HTTPException(
+                status_code=502,
+                detail=str(error)
+            )
+
         except FileNotFoundError:
-            raise HTTPException(status_code=404, detail="Bill file not found")
+            raise HTTPException(
+                status_code=404,
+                detail="Bill file not found"
+            )
 
     def find_value(pattern):
-        match = re.search(pattern, text, re.IGNORECASE)
+        match = re.search(
+            pattern,
+            text,
+            re.IGNORECASE
+        )
         return match.group(1).strip() if match else None
 
     bill_details = {
@@ -338,8 +384,8 @@ def analyze_bill_charges(file_id: str):
         "charge_analysis": result
     }
 
-# STEP 4: OCR for scanned PDFs and bill images
 
+# STEP 5: OCR for scanned PDFs and bill images
 @app.post("/ocr-bill/{file_id}")
 def ocr_bill(file_id: str):
 
