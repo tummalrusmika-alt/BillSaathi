@@ -19,3 +19,4 @@ pytesseract
 # Google AI extraction
 google-genai==3.12.0
 python-dotenv
+rapidfuzz

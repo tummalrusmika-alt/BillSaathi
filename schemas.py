@@ -1,18 +1,13 @@
 
 import re
 from datetime import date as Date
+from decimal import Decimal
 from typing import Any, Literal, Optional
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    Field,
-    StrictStr,
-    field_validator,
-)
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "2.0"
 
 
 Category = Literal[
@@ -26,22 +21,17 @@ Category = Literal[
 ]
 
 CheckCode = Literal["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"]
-
 FlagKind = Literal["calc", "clarify"]
-
 FlagSeverity = Literal["high", "review"]
 
 
 def validate_money(value: Optional[str]) -> Optional[str]:
-    """Validate money strings with exactly two decimal places."""
+    """Money values must be strings with exactly two decimal places."""
     if value is None:
         return None
 
-    if not re.fullmatch(r"-?\d+\.\d{2}", value):
-        raise ValueError(
-            "Money must be a string with exactly two decimal places, "
-            'for example "1500.00"'
-        )
+    if not isinstance(value, str) or not re.fullmatch(r"-?\d+\.\d{2}", value):
+        raise ValueError('Money must look like "1500.00"')
 
     return value
 
@@ -50,17 +40,17 @@ class Item(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     id: StrictStr
-    category: Category
+    category: Optional[Category] = None
     description: StrictStr
     date: Optional[Date] = None
-    qty: Optional[float] = None
+    qty: Optional[Decimal] = Field(default=None, ge=0)
     unit_rate: Optional[StrictStr] = None
     amount: Optional[StrictStr] = None
     confidence: float = Field(ge=0.0, le=1.0)
 
     @field_validator("unit_rate", "amount")
     @classmethod
-    def check_item_money(cls, value):
+    def validate_item_money(cls, value):
         return validate_money(value)
 
 
@@ -90,7 +80,7 @@ class Bill(BaseModel):
         "balance",
     )
     @classmethod
-    def check_bill_money(cls, value):
+    def validate_bill_money(cls, value):
         return validate_money(value)
 
 
@@ -117,10 +107,12 @@ class Flag(BaseModel):
 
     @field_validator(
         "review_amount",
+        "review_amount_display",
         "counted_amount",
+        "counted_amount_display",
     )
     @classmethod
-    def check_flag_money(cls, value):
+    def validate_flag_money(cls, value):
         return validate_money(value)
 
 
@@ -130,6 +122,24 @@ class Warning(BaseModel):
     code: StrictStr
     item_id: Optional[StrictStr] = None
     field: Optional[StrictStr] = None
+
+
+class AuditSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    items_checked: int = Field(ge=0)
+    flag_count: int = Field(ge=0)
+    calc_total: StrictStr
+    clarify_total: StrictStr
+
+
+class AuditResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    bill_hash: StrictStr
+    rules_version: StrictStr
+    summary: AuditSummary
+    flags: list[Flag] = Field(default_factory=list)
 
 
 class ErrorBody(BaseModel):
