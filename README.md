@@ -1,275 +1,171 @@
 # BillSaathi
-### Hospital Bill Checking Assistant
 
-BillSaathi helps patients and their families understand hospital bills by extracting bill details, checking entries using predefined rules, and preparing clarification letters for selected items.
+**BillSaathi** helps patients and their families understand hospital bills and prepare clarification requests for charges that may need verification.
 
-Our goal is to make hospital bills easier to understand and help patients identify entries that may need clarification.
+The application extracts bill details, lets the patient review and correct them, runs deterministic checks, explains potential discrepancies, and generates a clarification letter.
 
----
+> **Important:** A flagged item is a potential discrepancy for review, not proof of an incorrect charge or fraud. The hospital should verify it.
 
-## 1. Key Features
+## Features
 
-- **Bill Upload:** Upload hospital bills in PDF, JPG or PNG format.
-- **AI-Based Extraction:** Uses Google Gemini to extract information from hospital bills.
-- **Patient Review:** Review and edit extracted bill details before auditing.
-- **Rule-Based Audit:** Checks bill entries using eight predefined validation rules.
-- **Clear Explanations:** Explains why particular entries may need review.
-- **Clarification Letter:** Generates letters for selected entries so patients can request explanations from the hospital.
-- **Multilingual Support:** Supports English, Telugu and Hindi.
-- **Voice Support:** Provides browser-based text-to-speech for supported content.
+- Upload a hospital bill in PDF, JPG, or PNG format.
+- Extract bill details using the Gemini API.
+- Review and correct extracted information before the audit.
+- Run eight deterministic checks (C1–C8).
+- View audit results and calculation details.
+- Detect when a report is out of date after bill edits.
+- Generate clarification letters in English, Telugu, and Hindi.
+- Listen to explanations using the voice feature.
+- Use synthetic demo bills for testing and presentations.
 
-**Important:** AI is used to extract information from the bill. Audit decisions are made using predefined rules, not AI-generated judgments.
+## Technology
 
----
+- **Frontend:** React, Vite
+- **Backend:** Python, FastAPI
+- **Bill extraction:** Google Gemini API
+- **Validation:** Pydantic
+- **PDF processing:** PyMuPDF
+- **Image processing:** Pillow
+- **Voice:** Browser speech synthesis / the project's TTS endpoint
 
-## 2. Technology Stack
+## Requirements
 
-| Component | Technology |
-|---|---|
-| Frontend | React |
-| Build Tool | Vite |
-| Backend | Python, FastAPI |
-| Data Validation | Pydantic |
-| AI Extraction | Google Gemini API |
-| PDF Processing | PyMuPDF, pypdf |
-| Image Processing | Pillow, pytesseract |
-| Voice | Browser Speech Synthesis |
+Install these before running the project:
 
----
+- Python 3.10 or later
+- Node.js and npm
+- Git
+- A Gemini API key for bill extraction
 
-## 3. Project Structure
+## Project structure
+
+The main project components are organised as follows (some supporting files may be present too):
 
 ```text
 BillSaathi/
-│
 ├── backend/
 │   └── app/
 │       ├── main.py
 │       ├── bill_service.py
 │       └── rules.py
-│
 ├── frontend/
-│   ├── src/
 │   ├── package.json
-│   └── vite.config.js
-│
-├── schemas.py
+│   └── src/
 ├── tts/
-│   └── router.py
-│
-├── requirements.txt
-├── .env.example
-├── .gitignore
+├── schemas.py
 ├── start.bat
 └── README.md
 ```
 
----
+## Setup
 
-## 4. System Requirements
+### 1. Clone the repository
 
-Before running BillSaathi, make sure your computer has:
-
-- Windows 10 or Windows 11
-- Python 3.11 or newer
-- Node.js 20.19 or newer
-- npm
-- Internet connection for installing dependencies and using the Gemini API
-
----
-
-## 5. How to Run BillSaathi on Windows
-
-We provide a launcher to simplify the application setup and startup process.
-
-### Step 1: Download the project
-
-1. Open the BillSaathi GitHub repository.
-2. Click **Code → Download ZIP**.
-3. Extract the downloaded ZIP file.
-4. Open the extracted `BillSaathi` folder.
-
-### Step 2: Configure the Gemini API key
-
-BillSaathi uses the Google Gemini API for bill extraction.
-
-1. Open the main `BillSaathi` folder.
-2. Find the `.env` file.
-3. Add your own Gemini API key in this format:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
+```bash
+git clone https://github.com/tummalrusmika-alt/BillSaathi.git
+cd BillSaathi
 ```
 
-If `.env` does not exist, the launcher will create it using `.env.example` and prompt you to enter your API key.
+### 2. Configure the backend
 
-Save the file before continuing.
-
-**Note:** Every user running the project must provide their own Gemini API key for live extraction.
-
-### Step 3: Start the application
-
-1. Open the main `BillSaathi` folder in File Explorer.
-2. Click the address bar at the top of the folder window.
-3. Type `powershell` and press Enter.
-4. In the PowerShell terminal, run:
-
-```powershell
-.\start.bat
-```
-
-5. Press Enter and wait while the launcher checks and installs the required dependencies.
-6. Two Command Prompt windows will open:
-   - Backend server
-   - Frontend development server
-7. BillSaathi will open automatically in your default browser.
-
-**You do not need to manually start the frontend and backend servers.**
-
-### Step 4: Access the application
-
-If the browser does not open automatically, visit:
-
-**Frontend:** http://localhost:5173
-
-**Backend health check:** http://127.0.0.1:8000/health
-
-**API documentation:** http://127.0.0.1:8000/docs
-
-The health check should return:
-
-```json
-{
-  "status": "healthy"
-}
-```
-
-**Important:** Keep the PowerShell terminal and both server windows open while using BillSaathi. Closing the server windows stops the application.
-
----
-
-## 6. Manual Setup (Alternative)
-
-If you prefer to start the application manually, follow these instructions.
-
-### Backend setup
-
-Open a terminal in the main project folder.
-
-Create a Python virtual environment:
+Create and activate a Python virtual environment from the project root:
 
 ```bash
 python -m venv .venv
-```
-
-Activate it:
-
-```bash
 .venv\Scripts\activate
 ```
 
-Install backend dependencies:
+Install the backend dependencies:
 
 ```bash
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
-Start the backend:
+Create a `.env` file in the project root and add your Gemini API key:
 
-```bash
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.8-flash
 ```
 
-### Frontend setup
+Keep `.env` private. Do not commit API keys or other secrets to GitHub.
 
-Open another terminal:
+### 3. Configure the frontend
+
+Open a terminal in the frontend folder:
 
 ```bash
 cd frontend
 npm install
-npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
-
----
-
-## 7. API Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/` | Backend status |
-| GET | `/health` | Health check |
-| POST | `/api/extract` | Extract bill details |
-| POST | `/api/audit` | Run predefined audit rules |
-| POST | `/api/letter` | Generate a clarification letter |
-
-Interactive API documentation:
-
-http://127.0.0.1:8000/docs
-
----
-
-## 8. Audit Approach
-
-BillSaathi uses eight predefined checks to identify entries that may require clarification.
-
-The checks cover:
-
-1. Quantity and unit-rate calculation differences.
-2. Differences between item totals and the stated subtotal.
-3. Total or balance calculation differences.
-4. Repeated entries with identical details.
-5. Entries with matching dates and amounts.
-6. Similar descriptions with different entries.
-7. Dates outside the admission period.
-8. Room or bed charge duration requiring verification.
-
-A flagged entry is not automatically an incorrect charge. Patients should verify the details with the hospital.
-
----
-
-## 9. Privacy and Data Handling
-
-- BillSaathi is designed to process uploaded bills for extraction and auditing.
-- Uploaded bill files are processed in memory by the application and are not intentionally retained as application files.
-- Bill details should not be included in application logs.
-- Bill extraction sends the uploaded file to Google's Gemini service. Its handling is subject to Google's applicable terms and policies.
-- Use synthetic or sample bills when demonstrating the project. Avoid uploading real patient bills for demonstrations.
-
----
-
-## 10. Limitations
-
-- AI extraction may occasionally misread bill information.
-- Extracted details should always be reviewed and corrected before auditing.
-- The predefined checks identify potential discrepancies, not confirmed billing errors.
-- A clarification letter is a request for explanation, not an accusation.
-- Live extraction requires a valid Gemini API key.
-- Results from synthetic or sample bills should not be treated as clinical, legal or financial verification.
-
----
-
-## 11. Testing
-
-The project includes pytest as a testing dependency.
-
-Run available backend tests from the main project folder:
+Return to the project root after installation:
 
 ```bash
-python -m pytest
+cd ..
 ```
 
----
+## Run the application
 
-## 12. Team and Project
+From the project root, double-click `start.bat`.
 
-**Project:** BillSaathi – Hospital Bill Checking Assistant
+It opens separate command windows for:
 
-**Hackathon:** Quantumard National Hackathon (QNH 2027)
+- **Backend:** `http://127.0.0.1:8000`
+- **Frontend:** Vite prints the local frontend URL (normally `http://localhost:5173`).
 
-Built to help patients and families understand hospital bills and ask clearer questions about charges that may need review.
+Keep both command windows open while using the application. Open the frontend URL in your browser. If the browser tab is already open, refresh it after the frontend server starts.
 
----
+Backend health check: `http://127.0.0.1:8000/health`
 
-**BillSaathi — Understand your bill. Review with confidence.**
+API documentation: `http://127.0.0.1:8000/docs`
+
+## Typical workflow
+
+1. Upload a hospital bill.
+2. Review the extracted hospital and item details.
+3. Correct any extraction mistakes.
+4. Run the audit.
+5. Review the C1–C8 findings and their calculation details.
+6. Select the findings that need clarification.
+7. Enter the patient's name and generate the clarification letter.
+8. Choose English, Telugu, or Hindi and use the voice explanation where required.
+
+## Audit and responsible use
+
+- AI is used to read the uploaded bill; the audit checks are deterministic.
+- The audit should not be treated as a medical, legal, or financial determination.
+- A flag means that an entry needs human verification. It does not establish that a hospital made an error.
+- Use synthetic or properly authorised data for demonstrations and testing.
+- Avoid uploading real patient information to public repositories, issue trackers, or demo recordings.
+
+## Demo and testing notes
+
+For a reliable demonstration, prepare:
+- One synthetic bill with no findings.
+- One synthetic bill containing examples of discrepancies.
+- A walkthrough that includes extraction, patient correction, audit, report review, and letter generation.
+- Examples of the English, Telugu, and Hindi letters.
+
+Check the extraction output manually against the source bill. OCR and model-based extraction can make mistakes, especially with low-quality scans.
+
+## Limitations
+
+- Extraction quality depends on the clarity and layout of the uploaded bill.
+- The system's checks identify possible issues for review; they do not determine whether a charge is legitimate.
+- The application is a prototype and should not be used as a replacement for professional billing review.
+- Do not use real patient bills in a public demo unless you have permission and have protected personal information.
+
+## Security
+
+- Store API keys only in the backend `.env` file.
+- Keep `.env`, virtual environments, `node_modules`, and generated private bill data out of version control.
+- Do not publish patient names, bill numbers, or identifiable medical information.
+
+## Team
+
+Built for **QNH 2027**.
+
+## License
+
+Add the project's chosen license here before distributing or reusing the code.

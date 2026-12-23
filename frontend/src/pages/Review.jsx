@@ -136,7 +136,17 @@ function Review({ bill, warnings = [], onBillChange }) {
 
   return (
     <main className="page">
-      <h1>{t("Review Your Bill")}</h1>
+      <h1
+  style={{
+    color: "#ffffff",
+    marginTop: "-100px",
+    marginBottom: "60px",
+    position: "relative",
+    zIndex: 1,
+  }}
+>
+  {t("Review Your Bill")}
+</h1>
 
       <p style={{ color: "#000703" }}>
   {t("Check the extracted details carefully and correct anything incorrect before running the audit.")}

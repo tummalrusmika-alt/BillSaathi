@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const MAX_SIZE = 10 * 1024 * 1024;
+
 const ALLOWED_TYPES = [
   "application/pdf",
   "image/jpeg",
@@ -45,7 +46,8 @@ function Upload({ onExtracted }) {
   const navigate = useNavigate();
 
   const validateFile = (selectedFile) => {
-    if (!selectedFile) return "Please select your hospital bill first.";
+   if (!selectedFile) return "Please select your hospital bill first.";
+console.log("Selected file:", selectedFile.name, selectedFile.type, selectedFile.size);
 
     const extension = selectedFile.name.split(".").pop()?.toLowerCase();
     const validExtension = ["pdf", "jpg", "jpeg", "png"].includes(extension);
@@ -74,8 +76,8 @@ function Upload({ onExtracted }) {
     setError(selectedFile ? validateFile(selectedFile) : "");
   };
 
-  const handleUpload = async () => {
-    const validationError = validateFile(file);
+  const handleUpload = async (selectedFile = file) => {
+    const validationError = validateFile(selectedFile);
 
     if (validationError) {
       setError(validationError);
@@ -86,12 +88,49 @@ function Upload({ onExtracted }) {
     setLoading(true);
 
     try {
-      const data = await postExtract(file);
-
+      const data = await postExtract(selectedFile);
       onExtracted(data);
       navigate("/review");
     } catch (err) {
       setError(err.message || "Upload failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSampleUpload = async (samplePath, sampleName) => {
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(samplePath);
+
+      if (!response.ok) {
+        throw new Error("Could not load the sample PDF. Please try again.");
+      }
+
+      const blob = await response.blob();
+
+      const sampleFile = new File(
+        [blob],
+        sampleName,
+        { type: "application/pdf" }
+      );
+
+      const validationError = validateFile(sampleFile);
+
+      if (validationError) {
+        throw new Error(validationError);
+      }
+
+      setFile(sampleFile);
+
+      const data = await postExtract(sampleFile);
+
+      onExtracted(data);
+      navigate("/review");
+    } catch (err) {
+      setError(err.message || "Sample upload failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -124,11 +163,43 @@ function Upload({ onExtracted }) {
 
         <button
           type="button"
-          onClick={handleUpload}
+          onClick={() => handleUpload()}
           disabled={loading || !file || Boolean(error)}
         >
           {t(loading ? "Reading your bill..." : "Upload Bill")}
         </button>
+
+        <div style={{ marginTop: "24px" }}>
+          <h3>{t("Want to try BillSaathi first?")}</h3>
+          <p>{t("Use a fictional sample hospital bill to explore the features.")}</p>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() =>
+              handleSampleUpload(
+                "/samples/clean-demo.pdf",
+                "clean-demo.pdf"
+              )
+            }
+          >
+            {loading ? "Please wait..." : "Try Clean Sample"}
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() =>
+              handleSampleUpload(
+                "/samples/discrepancy-demo.pdf",
+                "discrepancy-demo.pdf"
+              )
+            }
+            style={{ marginLeft: "10px" }}
+          >
+            {loading ? "Please wait..." : "Try Discrepancy Sample"}
+          </button>
+        </div>
 
         {error && (
           <p role="alert" style={{ color: "#b45309" }}>
