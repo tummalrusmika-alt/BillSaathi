@@ -1,20 +1,27 @@
-
 import { useLang } from "../services/i18n";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 function Letter({ bill, report }) {
   const { t, lang } = useLang();
-  const [patient, setPatient] = useState("");
-  const [selectedFlags, setSelectedFlags] = useState(
-    () => (report?.flags || []).map((flag) => flag.id)
-  );
 
+  const [patient, setPatient] = useState("");
+  const [selectedFlags, setSelectedFlags] = useState([]);
   const [letter, setLetter] = useState(null);
-  const generatedLanguage = letter?.lang;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const flags = report?.flags || [];
+
+  useEffect(() => {
+    setSelectedFlags(flags.map((flag) => flag.id));
+    setLetter(null);
+    setError("");
+  }, [report?.bill_hash]);
+
+  useEffect(() => {
+    setLetter(null);
+    setError("");
+  }, [lang]);
 
   const selectedFlagObjects = useMemo(
     () => flags.filter((flag) => selectedFlags.includes(flag.id)),
@@ -27,21 +34,23 @@ function Letter({ bill, report }) {
         ? current.filter((item) => item !== id)
         : [...current, id]
     );
+
+    setLetter(null);
   };
 
   const generateLetter = async () => {
     if (!patient.trim()) {
-      setError(t("Please enter the patient's name."));
+      setError("Please enter the patient's name.");
       return;
     }
 
-    if (!selectedFlags.length) {
-      setError(t("Please select at least one item to ask about."));
+    if (!bill || !report?.bill_hash) {
+      setError("Please run the audit again.");
       return;
     }
 
-    if (!report?.bill_hash) {
-      setError("The audit hash is missing. Please run the audit again.");
+    if (selectedFlagObjects.length === 0) {
+      setError("Please select at least one item to ask about.");
       return;
     }
 
@@ -69,37 +78,39 @@ function Letter({ bill, report }) {
       const data = await response.json().catch(() => ({}));
 
       if (response.status === 409) {
-        throw new Error(
-          "The bill has changed since the audit. Please run the audit again."
-        );
+        throw new Error("Please run the audit again.");
       }
 
       if (!response.ok) {
         throw new Error(
           data?.error?.message_key ||
-          data?.detail ||
-          t("Could not generate the letter.")
+            data?.detail ||
+            "Could not generate the letter."
         );
       }
 
-      let generatedText = "";
-
-      if (lang === "en") {
-        generatedText = data.en || "";
-      } else {
-        generatedText = data.local || "";
-      }
+      const generatedText =
+        lang === "en" ? data.en : data.local;
 
       if (!generatedText) {
         throw new Error(
-          `The ${lang === "te" ? "Telugu" : lang === "hi" ? "Hindi" : "English"} letter was not returned by the backend.`
+          `The ${
+            lang === "te"
+              ? "Telugu"
+              : lang === "hi"
+                ? "Hindi"
+                : "English"
+          } letter was not returned by the backend.`
         );
       }
 
-      setLetter({ text: generatedText, lang });
-
+      setLetter({
+        text: generatedText,
+        lang,
+        billHash: report.bill_hash,
+      });
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Could not generate the letter.");
     } finally {
       setLoading(false);
     }
@@ -107,8 +118,8 @@ function Letter({ bill, report }) {
 
   const languageNames = {
     en: "English",
-    te: "Telugu",
-    hi: "Hindi",
+    te: "తెలుగు",
+    hi: "हिन्दी",
   };
 
   return (
@@ -121,26 +132,19 @@ function Letter({ bill, report }) {
         )}
       </p>
 
-      {/* Patient name label - white */}
-      <label
-        style={{
-          color: "#ffffff",
-          WebkitTextFillColor: "#ffffff",
-        }}
-      >
-        {t("Patient name")}
-      </label>
+     <label className="patient-name-label">
+  {t("Patient name")}
+</label>
 
-      {/* Patient name input - black text on white background */}
       <input
         type="text"
         value={patient}
         onChange={(e) => setPatient(e.target.value)}
         style={{
-          color: "#000000",
-          WebkitTextFillColor: "#000000",
-          backgroundColor: "#ffffff",
-          caretColor: "#000000",
+          color: "#000",
+          WebkitTextFillColor: "#000",
+          backgroundColor: "#fff",
+          caretColor: "#000",
         }}
       />
 
@@ -168,12 +172,13 @@ function Letter({ bill, report }) {
 
             {" "}
             {t(flag.check)}:{" "}
-            {flag.item_ids
+
+            {(flag.item_ids || [])
               .slice(0, 3)
-              .map(
-                (id) =>
-                  bill.items.find((i) => i.id === id)?.description
+              .map((id) =>
+                bill?.items?.find((item) => item.id === id)?.description
               )
+              .filter(Boolean)
               .join(", ")}
           </label>
         ))
@@ -182,7 +187,7 @@ function Letter({ bill, report }) {
       <button
         type="button"
         onClick={generateLetter}
-        disabled={loading}
+        disabled={loading || flags.length === 0}
       >
         {t(loading ? "Generating letter..." : "Generate Letter")}
       </button>
@@ -193,27 +198,33 @@ function Letter({ bill, report }) {
         </p>
       )}
 
-      {letter && generatedLanguage === lang && (
-        <section>
-          <h3>
-            {t("Letter Preview")} ({languageNames[generatedLanguage]})
-          </h3>
+      {letter &&
+        letter.lang === lang &&
+        letter.billHash === report?.bill_hash && (
+          <section>
+            <h3>
+              {t("Letter Preview")} ({languageNames[letter.lang]})
+            </h3>
 
-          <pre
-            style={{
-              whiteSpace: "pre-wrap",
-              fontFamily: "inherit",
-              lineHeight: 1.6,
-            }}
-          >
-            {letter.text}
-          </pre>
+            <pre
+              style={{
+                whiteSpace: "pre-wrap",
+                fontFamily: "inherit",
+                lineHeight: 1.7,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {letter.text}
+            </pre>
 
-          <button type="button" onClick={() => window.print()}>
-            {t("Save as PDF")}
-          </button>
-        </section>
-      )}
+            <button
+              type="button"
+              onClick={() => window.print()}
+            >
+              {t("Save as PDF")}
+            </button>
+          </section>
+        )}
     </main>
   );
 }

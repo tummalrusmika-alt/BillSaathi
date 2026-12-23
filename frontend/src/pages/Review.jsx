@@ -12,6 +12,15 @@ const categories = [
   "Other",
 ];
 
+const moneyFields = [
+  "subtotal",
+  "discount",
+  "tax",
+  "grand_total",
+  "advance",
+  "balance",
+];
+
 const inputStyle = {
   width: "100%",
   minWidth: "85px",
@@ -27,7 +36,11 @@ function Review({ bill, warnings = [], onBillChange }) {
   const navigate = useNavigate();
 
   if (!bill) {
-    return <main className="page">{t("No bill available. Please upload again.")}</main>;
+    return (
+      <main className="page">
+        {t("No bill available. Please upload again.")}
+      </main>
+    );
   }
 
   const updateField = (field, value) => {
@@ -44,7 +57,7 @@ function Review({ bill, warnings = [], onBillChange }) {
 
   const addItem = () => {
     const newItem = {
-      id: `i${bill.items.length + 1}`,
+      id: `manual-${Date.now()}`,
       category: null,
       description: "",
       date: null,
@@ -61,46 +74,73 @@ function Review({ bill, warnings = [], onBillChange }) {
   };
 
   const removeItem = (index) => {
-    const updatedItems = bill.items
-      .filter((_, i) => i !== index)
-      .map((item, i) => ({ ...item, id: `i${i + 1}` }));
-
+    const updatedItems = bill.items.filter((_, i) => i !== index);
     onBillChange({ ...bill, items: updatedItems });
   };
 
-  const moneyFields = ["subtotal", "discount", "tax", "grand_total", "advance", "balance"];
-
   const handleConfirm = () => {
-    if (!bill.items.length) {
+    if (!Array.isArray(bill.items) || bill.items.length === 0) {
       setError(t("Please add at least one bill item."));
       return;
     }
 
-    const invalidItem = bill.items.some(
-      (item) => !item.description?.trim()
-    );
-
-    if (invalidItem) {
+    if (bill.items.some((item) => !item.description?.trim())) {
       setError(t("Please enter a description for every bill item."));
       return;
     }
 
+    const hasInvalidNumber = bill.items.some((item) =>
+      ["qty", "unit_rate", "amount"].some((field) => {
+        const value = item[field];
+        return value !== null && value !== "" &&
+          (!Number.isFinite(Number(value)) || Number(value) < 0);
+      })
+    );
+
+    if (hasInvalidNumber) {
+      setError(t("Please check the bill values."));
+      return;
+    }
+
+    const clean = {
+      ...bill,
+      items: bill.items.map((item) => ({
+        ...item,
+        qty: item.qty === "" || item.qty == null ? null : Number(item.qty),
+        unit_rate:
+          item.unit_rate === "" || item.unit_rate == null
+            ? null
+            : Number(item.unit_rate).toFixed(2),
+        amount:
+          item.amount === "" || item.amount == null
+            ? null
+            : Number(item.amount).toFixed(2),
+      })),
+    };
+
+    moneyFields.forEach((field) => {
+      const value = bill[field];
+
+      clean[field] =
+        value === "" || value == null
+          ? null
+          : Number.isFinite(Number(value))
+            ? Number(value).toFixed(2)
+            : null;
+    });
+
     setError("");
-    const two = (v) => (v === null || v === undefined || v === "" ? null : Number(v).toFixed(2));
-    const clean = { ...bill, items: bill.items.map((i) => ({ ...i, unit_rate: two(i.unit_rate), amount: two(i.amount) })) };
-    moneyFields.forEach((f) => { clean[f] = two(bill[f]); });
     onBillChange(clean);
     navigate("/report");
   };
 
-  
-
   return (
     <main className="page">
       <h1>{t("Review Your Bill")}</h1>
-      <p>
-        {t("Check the extracted details carefully and correct anything incorrect before running the audit.")}
-      </p>
+
+      <p style={{ color: "#000703" }}>
+  {t("Check the extracted details carefully and correct anything incorrect before running the audit.")}
+</p>
 
       {warnings.length > 0 && (
         <section>
@@ -123,14 +163,18 @@ function Review({ bill, warnings = [], onBillChange }) {
         <input
           style={inputStyle}
           value={bill.hospital || ""}
-          onChange={(e) => updateField("hospital", e.target.value || null)}
+          onChange={(e) =>
+            updateField("hospital", e.target.value || null)
+          }
         />
 
         <label>{t("Bill number")}</label>
         <input
           style={inputStyle}
           value={bill.bill_no || ""}
-          onChange={(e) => updateField("bill_no", e.target.value || null)}
+          onChange={(e) =>
+            updateField("bill_no", e.target.value || null)
+          }
         />
 
         <label>{t("Admission date")}</label>
@@ -179,16 +223,8 @@ function Review({ bill, warnings = [], onBillChange }) {
                   "Confidence",
                   "Action",
                 ].map((heading) => (
-                  <th
-                    key={t(heading)}
-                    style={{
-                      padding: "12px 8px",
-                      border: "1px solid #ddd",
-                      textAlign: "left",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {heading}
+                  <th key={heading} style={cellStyle}>
+                    {t(heading)}
                   </th>
                 ))}
               </tr>
@@ -214,13 +250,18 @@ function Review({ bill, warnings = [], onBillChange }) {
                       style={inputStyle}
                       value={item.category || ""}
                       onChange={(e) =>
-                        updateItem(index, "category", e.target.value || null)
+                        updateItem(
+                          index,
+                          "category",
+                          e.target.value || null
+                        )
                       }
                     >
                       <option value="">{t("Unknown")}</option>
                       {categories.map((category) => (
                         <option key={category} value={category}>
-                          {t(category)} </option>
+                          {t(category)}
+                        </option>
                       ))}
                     </select>
                   </td>
@@ -291,9 +332,15 @@ function Review({ bill, warnings = [], onBillChange }) {
                     {typeof item.confidence === "number"
                       ? `${Math.round(item.confidence * 100)}%`
                       : "N/A"}
+
                     {typeof item.confidence === "number" &&
                       item.confidence <= 0.6 && (
-                        <span style={{ color: "#b45309", display: "block" }}>
+                        <span
+                          style={{
+                            color: "#b45309",
+                            display: "block",
+                          }}
+                        >
                           {t("Check this")}
                         </span>
                       )}
@@ -365,6 +412,8 @@ const cellStyle = {
   padding: "8px",
   border: "1px solid #ddd",
   verticalAlign: "middle",
+  textAlign: "left",
+  whiteSpace: "nowrap",
 };
 
 export default Review;

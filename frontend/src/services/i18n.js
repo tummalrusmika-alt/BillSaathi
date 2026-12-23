@@ -3,10 +3,14 @@ import { useSyncExternalStore } from "react";
 const words = {
   "Please select your hospital bill first.": ["पहले अपना अस्पताल बिल चुनें।", "ముందుగా మీ ఆసుపత్రి బిల్లును ఎంచుకోండి."],
   "Upload failed. Please try again.": ["अपलोड नहीं हुआ। फिर कोशिश करें।", "అప్‌లోడ్ విఫలమైంది. మళ్లీ ప్రయత్నించండి."],
+  "The selected file is empty.": ["चुनी गई फ़ाइल खाली है।", "ఎంచుకున్న ఫైల్ ఖాళీగా ఉంది."],
+  "The extraction response is incomplete.": ["बिल पढ़ने का जवाब अधूरा है।", "బిల్లు చదివిన ఫలితం అసంపూర్ణంగా ఉంది."],
+  "Could not read the bill. Please try again.": ["बिल पढ़ा नहीं जा सका। फिर कोशिश करें।", "బిల్లు చదవలేకపోయాం. మళ్లీ ప్రయత్నించండి."],
+
   "Supported formats: PDF, JPG and PNG.": ["मान्य फ़ाइलें: PDF, JPG और PNG.", "అనుమతించే ఫైళ్లు: PDF, JPG, PNG."],
   "Maximum size: 10 MB. Maximum pages: 10.": ["अधिकतम आकार: 10 MB. अधिकतम पृष्ठ: 10.", "గరిష్ఠ పరిమాణం: 10 MB. గరిష్ఠ పేజీలు: 10."],
   "Selected file": ["चुनी गई फ़ाइल", "ఎంచుకున్న ఫైల్"],
-  "Your bill is sent to Google's Gemini service for extraction. Please review the extracted details before continuing.": ["आपका बिल पढ़ने के लिए Google की Gemini सेवा को भेजा जाता है। आगे बढ़ने से पहले विवरण जाँचें।", "మీ బిల్లు చదవడానికి Google Gemini సేవకు పంపబడుతుంది. కొనసాగే ముందు వివరాలు సరిచూడండి."],
+  "Your bill is sent to Google's Gemini service for extraction. Please review the extracted details before continuing.": ["आपका बिल पढ़ने के लिए Google की Gemini सेवा को भेजा जाता है। आगे बढ़ने से पहले विवरण जाँचें।", "మీ బిల్లు చదవడానికి Google Gemini సేవకు పంపబడుతుంది. కొనసాగించే ముందు వివరాలు సరిచూడండి."],
   "No bill available. Please upload again.": ["कोई बिल नहीं है। फिर अपलोड करें।", "బిల్లు లేదు. మళ్లీ అప్‌లోడ్ చేయండి."],
   "Check the extracted details carefully and correct anything incorrect before running the audit.": ["जाँच से पहले विवरण ध्यान से देखें और गलतियाँ सुधारें।", "తనిఖీకి ముందు వివరాలు జాగ్రత్తగా చూసి తప్పులు సరిచేయండి."],
   "Extraction warnings": ["पढ़ने की चेतावनियाँ", "చదవడంలో హెచ్చరికలు"],
@@ -23,14 +27,14 @@ const words = {
   "Qty": ["मात्रा", "పరిమాణం"],
   "Rate (Rs.)": ["दर (रु.)", "ధర (రూ.)"],
   "Amount (Rs.)": ["राशि (रु.)", "మొత్తం (రూ.)"],
-  "Confidence": ["भरोसा", "విశ్వాసం"],
+  "Confidence": ["भरोसा", "విశ్వासం"],
   "Action": ["क्रिया", "చర్య"],
   "Unknown": ["अज्ञात", "తెలియదు"],
   "Room": ["कमरा", "గది"],
   "Pharmacy": ["दवाइयाँ", "మందులు"],
   "Lab": ["जाँच", "ల్యాబ్"],
   "Procedure": ["प्रक्रिया", "చికిత్స ప్రక్రియ"],
-  "Consultation": ["परामर्श", "సంప్రదింపు"],
+  "Consultation": ["परामर्श", "సంప్రदింపు"],
   "Consumables": ["सामग्री", "వాడుక సామగ్రి"],
   "Other": ["अन्य", "ఇతర"],
   "Check this": ["इसे जाँचें", "ఇది సరిచూడండి"],
@@ -40,34 +44,37 @@ const words = {
   "Confirm Bill and Check": ["बिल की पुष्टि करें और जाँचें", "బిల్లు నిర్ధారించి తనిఖీ చేయి"],
   "Please add at least one bill item.": ["कम से कम एक प्रविष्टि जोड़ें।", "కనీసం ఒక అంశం చేర్చండి."],
   "Please enter a description for every bill item.": ["हर प्रविष्टि का विवरण लिखें।", "ప్రతి అంశానికి వివరణ రాయండి."],
-  "Review potential discrepancies. Every flagged entry should be verified.": ["संभावित विसंगतियाँ देखें। हर चिह्नित प्रविष्टि की पुष्टि करें।", "తేడాలు ఉండవచ్చు. గుర్తించిన ప్రతి అంశాన్ని సరిచూడండి."],
-  "The bill was edited. Update the report.": ["बिल बदला गया है। रिपोर्ट अपडेट करें।", "బిల్లు మారింది. నివేదిక నవీకరించండి."],
+  "Review potential discrepancies. Every flagged entry should be verified.": ["संभावित अंतर देखें। हर चिह्नित प्रविष्टि की पुष्टि करें।", "సంభావ్య తేడాలను చూడండి. గుర్తించిన ప్రతి అంశాన్ని ధృవీకరించండి."],
+  "The bill was edited. Update the report.": ["बिल बदला गया है। रिपोर्ट अपडेट करें।", "బిల్లు మారింది. నివేదికను నవీకరించండి."],
   "Checking your bill...": ["बिल की जाँच हो रही है...", "బిల్లు తనిఖీ జరుగుతోంది..."],
   "Run Bill Check": ["बिल जाँच चलाएँ", "బిల్లు తనిఖీ చేయి"],
   "Calculation differences": ["गणना के अंतर", "లెక్కల తేడాలు"],
-  "Entries to review": ["दोबारा देखने योग्य प्रविष्टियाँ", "సరిచూడవలసిన అంశాలు"],
+  "Entries to review": ["जाँचने योग्य प्रविष्टियाँ", "సరిచూడవలసిన అంశాలు"],
   "Upper bounds, not money you will definitely recover.": ["ये अधिकतम अनुमान हैं, पक्की वापसी की राशि नहीं।", "ఇవి గరిష్ఠ అంచనాలు, తప్పకుండా తిరిగి వచ్చే డబ్బు కాదు."],
-  "Flags found": ["चिह्नित बातें", "గుర్తించినవి"],
+  "Flags found": ["चिह्नित बातें", "గుర్తించిన అంశాలు"],
   "Amount to review": ["जाँच के लिए राशि", "సరిచూడవలసిన మొత్తం"],
   "Listen": ["सुनें", "వినండి"],
-  "Stop voice": ["आवाज़ रोकें", "వాయిస్ ఆపు"],
-  "Prepare Clarification Letter": ["स्पष्टीकरण पत्र बनाएँ", "వివరణ లేఖ తయారు చేయి"],
-  "This device has no voice for this language.": ["इस डिवाइस में इस भाषा की आवाज़ नहीं है।", "ఈ పరికరంలో ఈ భాష వాయిస్ లేదు."],
+  "Stop voice": ["आवाज़ रोकें", "వాయిస్ ఆపండి"],
+  "Prepare Clarification Letter": ["स्पष्टीकरण पत्र बनाएँ", "వివరణ లేఖ తయారు చేయండి"],
+  "This device has no voice for this language.": ["इस डिवाइस में इस भाषा की आवाज़ नहीं है।", "ఈ పరికరంలో ఈ భాషకు వాయిస్ లేదు."],
+  "Voice playback is not supported in this browser.": ["इस ब्राउज़र में आवाज़ की सुविधा उपलब्ध नहीं है।", "ఈ బ్రౌజర్‌లో వాయిస్ సదుపాయం లేదు."],
   "Please enter the patient's name.": ["मरीज़ का नाम लिखें।", "రోగి పేరు రాయండి."],
   "Please select at least one item to ask about.": ["कम से कम एक प्रविष्टि चुनें।", "కనీసం ఒక అంశం ఎంచుకోండి."],
   "Please run the audit again.": ["जाँच दोबारा चलाएँ।", "తనిఖీ మళ్లీ చేయండి."],
   "Could not generate the letter.": ["पत्र नहीं बन सका।", "లేఖ తయారు కాలేదు."],
-  "Select the entries you want the hospital to explain. These are potential discrepancies and should be verified.": ["वे प्रविष्टियाँ चुनें जिन्हें अस्पताल समझाए। इनकी पुष्टि ज़रूरी है।", "ఆసుపత్రి వివరించవలసిన అంశాలు ఎంచుకోండి. వీటిని సరిచూడాలి."],
+  "Select the entries you want the hospital to explain. These are potential discrepancies and should be verified.": ["वे प्रविष्टियाँ चुनें जिनके बारे में आप अस्पताल से स्पष्टीकरण चाहते हैं। इनकी पुष्टि ज़रूरी है।", "ఆసుపత్రి వివరించాల్సిన అంశాలను ఎంచుకోండి. వీటిని ధృవీకరించాలి."],
   "Patient name": ["मरीज़ का नाम", "రోగి పేరు"],
   "Items to include": ["शामिल करने की प्रविष्टियाँ", "చేర్చవలసిన అంశాలు"],
   "No audit flags are available.": ["कोई चिह्नित बात नहीं है।", "గుర్తించిన అంశాలు లేవు."],
   "Generating letter...": ["पत्र बन रहा है...", "లేఖ తయారవుతోంది..."],
-  "Generate Letter": ["पत्र बनाएँ", "లేఖ తయారు చేయి"],
+  "Generate Letter": ["पत्र बनाएँ", "లేఖ తయారు చేయండి"],
+
   "errors.extraction_failed": ["बिल पढ़ा नहीं जा सका।", "బిల్లు చదవలేకపోయాం."],
   "errors.invalid_bill": ["बिल के मान जाँचें।", "బిల్లు విలువలు సరిచూడండి."],
   "errors.audit_failed": ["जाँच पूरी नहीं हुई।", "తనిఖీ పూర్తి కాలేదు."],
   "errors.unsupported_file_type": ["PDF, JPG या PNG अपलोड करें।", "PDF, JPG లేదా PNG అప్‌లోడ్ చేయండి."],
   "errors.file_too_large": ["फ़ाइल बहुत बड़ी है।", "ఫైల్ చాలా పెద్దది."],
+
   "Printed amount": ["बिल में राशि", "బిల్లులో మొత్తం"],
   "Quantity x unit rate": ["मात्रा x दर", "పరిమాణం x ధర"],
   "Difference": ["अंतर", "తేడా"],
@@ -78,65 +85,129 @@ const words = {
   "Calculated balance": ["गणना से बकाया", "లెక్కించిన బాకీ"],
   "Printed balance": ["बिल में बकाया", "బిల్లులో బాకీ"],
 
-  "Upload": ["अपलोड", "అప్‌లోడ్"], "Review": ["जाँच", "సమీక్ష"], "Report": ["रिपोर्ट", "నివేదిక"], "Letter": ["पत्र", "లేఖ"],
+  "Upload": ["अपलोड", "అప్‌లోడ్"],
+  "Review": ["जाँच", "సమీక్ష"],
+  "Report": ["रिपोर्ट", "నివేదిక"],
+  "Letter": ["पत्र", "లేఖ"],
   "Welcome to BillSaathi": ["BillSaathi में आपका स्वागत है", "BillSaathi కు స్వాగతం"],
   "Understand your hospital bill with confidence.": ["अपने अस्पताल के बिल को भरोसे से समझें।", "మీ ఆసుపత్రి బిల్లును నమ్మకంగా అర్థం చేసుకోండి."],
   "Upload Hospital Bill": ["अस्पताल का बिल अपलोड करें", "ఆసుపత్రి బిల్లు అప్‌లోడ్ చేయండి"],
   "Supported formats: PDF, JPG, PNG": ["मान्य फ़ाइलें: PDF, JPG, PNG", "అనుమతించే ఫైళ్లు: PDF, JPG, PNG"],
   "Your file is sent to an external AI service (Google Gemini) to be read.": ["आपकी फ़ाइल पढ़ने के लिए बाहरी AI सेवा (Google Gemini) को भेजी जाती है।", "మీ ఫైల్ చదవడానికి బయటి AI సేవ (Google Gemini)కి పంపబడుతుంది."],
-  "Reading your bill...": ["आपका बिल पढ़ा जा रहा है...", "మీ బిల్లు చదువుతోంది..."], "Upload Bill": ["बिल अपलोड करें", "బిల్లు అప్‌లోడ్ చేయి"],
-  "Please choose a bill first.": ["पहले एक बिल चुनें।", "ముందుగా ఒక బిల్లు ఎంచుకోండి."], "Upload failed": ["अपलोड नहीं हुआ", "అప్‌లోడ్ విఫలమైంది"],
+  "Reading your bill...": ["आपका बिल पढ़ा जा रहा है...", "మీ బిల్లు చదువుతోంది..."],
+  "Upload Bill": ["बिल अपलोड करें", "బిల్లు అప్‌లోడ్ చేయండి"],
+  "Please choose a bill first.": ["पहले एक बिल चुनें।", "ముందుగా ఒక బిల్లు ఎంచుకోండి."],
+  "Upload failed": ["अपलोड नहीं हुआ", "అప్‌లోడ్ విఫలమైంది"],
   "Upload a bill first.": ["पहले बिल अपलोड करें।", "ముందుగా బిల్లు అప్‌లోడ్ చేయండి."],
   "Review Your Bill": ["अपना बिल जाँचें", "మీ బిల్లును సరిచూడండి"],
-  "Check the extracted details and correct any mistakes.": ["निकाले गए विवरण देखें और गलतियाँ सुधारें।", "తీసిన వివరాలు చూసి తప్పులు సరిచేయండి."],
-  "description": ["विवरण", "వివరణ"], "date": ["तारीख", "తేదీ"], "qty": ["मात्रा", "పరిమాణం"], "unit_rate": ["दर", "ధర"], "amount": ["राशि", "మొత్తం"],
-  "admission_date": ["भर्ती की तारीख", "చేరిన తేదీ"], "discharge_date": ["छुट्टी की तारीख", "డిశ్చార్జ్ తేదీ"], "subtotal": ["उप-योग", "ఉప మొత్తం"],
-  "discount": ["छूट", "తగ్గింపు"], "tax": ["कर", "పన్ను"], "grand_total": ["कुल योग", "పూర్తి మొత్తం"], "advance": ["अग्रिम", "అడ్వాన్స్"], "balance": ["बकाया", "బాకీ"],
+  "Check the extracted details and correct any mistakes.": ["निकाले गए विवरण देखें और गलतियाँ सुधारें।", "సేకరించిన వివరాలు చూసి తప్పులు సరిచేయండి."],
+  "description": ["विवरण", "వివరణ"],
+  "date": ["तारीख", "తేదీ"],
+  "qty": ["मात्रा", "పరిమాణం"],
+  "unit_rate": ["दर", "ధర"],
+  "amount": ["राशि", "మొత్తం"],
+  "admission_date": ["भर्ती की तारीख", "చేరిన తేదీ"],
+  "discharge_date": ["छुट्टी की तारीख", "డిశ్చార్జ్ తేదీ"],
+  "subtotal": ["उप-योग", "ఉప మొత్తం"],
+  "discount": ["छूट", "తగ్గింపు"],
+  "tax": ["कर", "పన్ను"],
+  "grand_total": ["कुल योग", "పూర్తి మొత్తం"],
+  "advance": ["अग्रिम", "అడ్వాన్స్"],
+  "balance": ["बकाया", "బాకీ"],
   "Please check this line against your bill": ["इस पंक्ति को अपने बिल से मिलाएँ", "ఈ వరుసను మీ బిల్లుతో సరిచూడండి"],
-  "Add Item": ["आइटम जोड़ें", "ఐటమ్ చేర్చు"], "Confirm and Check": ["पुष्टि करें और जाँचें", "నిర్ధారించి తనిఖీ చేయి"],
+  "Add Item": ["आइटम जोड़ें", "ఐటమ్ చేర్చండి"],
+  "Confirm and Check": ["पुष्टि करें और जाँचें", "నిర్ధారించి తనిఖీ చేయండి"],
   "Bill Analysis Report": ["बिल विश्लेषण रिपोर्ट", "బిల్లు విశ్లేషణ నివేదిక"],
-  "No report generated yet. Confirm your bill first.": ["अभी रिपोर्ट नहीं बनी। पहले बिल की पुष्टि करें।", "ఇంకా నివేదిక లేదు. ముందుగా బిల్లు నిర్ధారించండి."],
+  "No report generated yet. Confirm your bill first.": ["अभी रिपोर्ट नहीं बनी। पहले बिल की पुष्टि करें।", "ఇంకా నివేదిక లేదు. ముందుగా బిల్లును నిర్ధారించండి."],
   "Based on the values you confirmed.": ["आपके पुष्टि किए गए मानों पर आधारित।", "మీరు నిర్ధారించిన విలువల ఆధారంగా."],
-  "Calculation Differences": ["गणना के अंतर", "లెక్కల తేడాలు"], "Worth Reviewing": ["दोबारा देखने योग्य", "సరిచూడవలసినవి"],
+  "Calculation Differences": ["गणना के अंतर", "లెక్కల తేడాలు"],
+  "Worth Reviewing": ["जाँचने योग्य", "సరిచూడవలసినవి"],
   "These are upper bounds, not money you will definitely recover.": ["ये अधिकतम अनुमान हैं, पक्की वापसी की राशि नहीं।", "ఇవి గరిష్ఠ అంచనాలు, తప్పకుండా తిరిగి వచ్చే డబ్బు కాదు."],
   "You changed the bill. This report is out of date.": ["आपने बिल बदला है। यह रिपोर्ट पुरानी है।", "మీరు బిల్లు మార్చారు. ఈ నివేదిక పాతది."],
-  "Include in letter": ["पत्र में शामिल करें", "లేఖలో చేర్చు"], "Items checked": ["जाँचे गए आइटम", "తనిఖీ చేసిన ఐటమ్‌లు"],
-  "BillSaathi does not decide whether a charge is wrong or what you owe. Some flagged items may be legitimate.": ["BillSaathi यह तय नहीं करता कि कोई शुल्क गलत है या आपको कितना देना है। कुछ चिह्नित आइटम सही भी हो सकते हैं।", "ఏ ఛార్జీ తప్పో, మీరు ఎంత చెల్లించాలో BillSaathi నిర్ణయించదు. కొన్ని గుర్తించిన ఐటమ్‌లు సరైనవే కావచ్చు."],
-  "Update Report": ["रिपोर्ट अपडेट करें", "నివేదిక నవీకరించు"],
+  "Include in letter": ["पत्र में शामिल करें", "లేఖలో చేర్చండి"],
+  "Items checked": ["जाँचे गए आइटम", "తనిఖీ చేసిన అంశాలు"],
+  "BillSaathi does not decide whether a charge is wrong or what you owe. Some flagged items may be legitimate.": ["BillSaathi यह तय नहीं करता कि कोई शुल्क गलत है या आपको कितना देना है। कुछ चिह्नित आइटम सही भी हो सकते हैं।", "ఏ ఛార్జీ తప్పో, మీరు ఎంత చెల్లించాలో BillSaathi నిర్ణయించదు. కొన్ని గుర్తించిన అంశాలు సరైనవే కావచ్చు."],
+  "Update Report": ["रिपोर्ट अपडेट करें", "నివేదిక నవీకరించండి"],
   "Request for Bill Clarification": ["बिल स्पष्टीकरण का अनुरोध", "బిల్లు వివరణ కోసం అభ్యర్థన"],
-  "Patient Name": ["मरीज़ का नाम", "రోగి పేరు"], "Bill Number": ["बिल संख्या", "బిల్లు నంబర్"], "Bill Date": ["बिल की तारीख", "బిల్లు తేదీ"],
+  "Patient Name": ["मरीज़ का नाम", "రోగి పేరు"],
+  "Bill Number": ["बिल संख्या", "బిల్లు నంబర్"],
+  "Bill Date": ["बिल की तारीख", "బిల్లు తేదీ"],
   "Letter Preview": ["पत्र का पूर्वावलोकन", "లేఖ ప్రివ్యూ"],
-  "Confirm your bill and update the report first.": ["पहले बिल की पुष्टि करें और रिपोर्ट अपडेट करें।", "ముందుగా బిల్లు నిర్ధారించి నివేదిక నవీకరించండి."],
+  "Confirm your bill and update the report first.": ["पहले बिल की पुष्टि करें और रिपोर्ट अपडेट करें।", "ముందుగా బిల్లును నిర్ధారించి నివేదికను నవీకరించండి."],
   "Dear Hospital Team,": ["आदरणीय अस्पताल टीम,", "గౌరవనీయులైన ఆసుపత్రి సిబ్బందికి,"],
   "I request clarification regarding certain items in my hospital bill.": ["मैं अपने अस्पताल बिल की कुछ प्रविष्टियों पर स्पष्टीकरण चाहता/चाहती हूँ।", "నా ఆసుపత్రి బిల్లులోని కొన్ని అంశాలపై వివరణ కోరుతున్నాను."],
   "Kindly verify these and share your explanation.": ["कृपया इनकी जाँच करके स्पष्टीकरण दें।", "దయచేసి వీటిని పరిశీలించి వివరణ ఇవ్వండి."],
-  "Regards,": ["सादर,", "ఇట్లు,"], "Save as PDF": ["PDF सहेजें", "PDF గా సేవ్ చేయి"],
+  "Regards,": ["सादर,", "ఇట్లు,"],
+  "Save as PDF": ["PDF सहेजें", "PDFగా సేవ్ చేయండి"],
+
   "C3": ["कुल या बकाया राशि मेल नहीं खाती", "పూర్తి లేదా బాకీ మొత్తం సరిపోలడం లేదు"],
-  "C1": ["पंक्ति का जोड़ मेल नहीं खाता", "వరుస లెక్క సరిపోలడం లేదు"], "C2": ["पंक्तियों का योग उप-योग से नहीं मिलता", "వరుసల మొత్తం ఉప మొత్తంతో సరిపోలడం లేదు"],
-  "C3_total": ["कुल योग मेल नहीं खाता", "పూర్తి మొత్తం సరిపోలడం లేదు"], "C3_balance": ["बकाया राशि मेल नहीं खाती", "బాకీ మొత్తం సరిపోలడం లేదు"],
-  "C4": ["एक जैसी प्रविष्टि दोहराई गई है", "ఒకే ఎంట్రీ మళ్లీ ఉంది"], "C5": ["दो बहुत मिलती-जुलती प्रविष्टियाँ", "చాలా పోలిన రెండు ఎంట్రీలు"],
-  "C6": ["एक ही तारीख पर एक से अधिक बार", "ఒకే తేదీన ఒకటి కంటే ఎక్కువసార్లు"], "C7": ["भर्ती अवधि से बाहर की तारीख", "ఆసుపత్రిలో ఉన్న కాలానికి బయటి తేదీ"],
+  "C1": ["पंक्ति का जोड़ मेल नहीं खाता", "వరుస లెక్క సరిపోలడం లేదు"],
+  "C2": ["पंक्तियों का योग उप-योग से नहीं मिलता", "వరుసల మొత్తం ఉప మొత్తంతో సరిపోలడం లేదు"],
+  "C3_total": ["कुल योग मेल नहीं खाता", "పూర్తి మొత్తం సరిపోలడం లేదు"],
+  "C3_balance": ["बकाया राशि मेल नहीं खाती", "బాకీ మొత్తం సరిపోలడం లేదు"],
+  "C4": ["एक जैसी प्रविष्टि दोहराई गई है", "ఒకే నమోదు మళ్లీ ఉంది"],
+  "C5": ["दो बहुत मिलती-जुलती प्रविष्टियाँ", "చాలా పోలిన రెండు నమోదులు"],
+  "C6": ["एक ही तारीख पर एक से अधिक बार", "ఒకే తేదీన ఒకటి కంటే ఎక్కువసార్లు"],
+  "C7": ["भर्ती अवधि से बाहर की तारीख", "ఆసుపత్రిలో ఉన్న కాలానికి వెలుపల తేదీ"],
   "C8": ["कमरे के दिन अधिक लगते हैं (गिनने का तरीका अलग हो सकता है)", "గది రోజులు ఎక్కువగా ఉన్నాయి (లెక్కించే విధానం మారవచ్చు)"],
-  "Potential discrepancy, please verify.": ["संभावित विसंगति, कृपया जाँचें।", "తేడా ఉండవచ్చు, దయచేసి సరిచూడండి."],
+  "Potential discrepancy, please verify.": ["संभावित अंतर, कृपया जाँचें।", "సంభావ్య తేడా, దయచేసి ధృవీకరించండి."]
 };
 
 const english = {
-  C3: "The total or balance does not match", "errors.extraction_failed": "We could not read this bill", "errors.invalid_bill": "Please check the bill values", "errors.audit_failed": "The audit could not be completed", "errors.unsupported_file_type": "Please upload a PDF, JPG or PNG", "errors.file_too_large": "This file is too large",
-  unit_rate: "rate", admission_date: "admission date", discharge_date: "discharge date", grand_total: "grand total",
-  C1: "A line does not add up", C2: "The lines do not add up to the subtotal", C3_total: "The grand total does not match",
-  C3_balance: "The balance does not match", C4: "Identical entry repeated", C5: "Two very similar entries",
-  C6: "Listed more than once on the same date", C7: "Dated outside the stay",
-  C8: "More room days than the stay suggests (counting can differ)",
+  "errors.extraction_failed": "We could not read this bill.",
+  "errors.invalid_bill": "Please check the bill values.",
+  "errors.audit_failed": "The audit could not be completed.",
+  "errors.unsupported_file_type": "Please upload a PDF, JPG or PNG.",
+  "errors.file_too_large": "This file is too large.",
+  "errors.bill_changed": "You changed the bill. Update the report first.",
+  "errors.missing_required_fields": "Please fill in the required fields.",
+  "errors.unsupported_language": "This language is not supported.",
+  "errors.rate_limited": "The service is busy. Please try again shortly.",
+  "errors.service_unavailable": "The service is temporarily unavailable.",
+  unit_rate: "Rate",
+  admission_date: "Admission date",
+  discharge_date: "Discharge date",
+  grand_total: "Grand total",
+  C1: "A line does not add up",
+  C2: "The lines do not add up to the subtotal",
+  C3: "The total or balance does not match",
+  C3_total: "The grand total does not match",
+  C3_balance: "The balance does not match",
+  C4: "Identical entry repeated",
+  C5: "Two very similar entries",
+  C6: "Listed more than once on the same date",
+  C7: "Dated outside the stay",
+  C8: "More room days than the stay suggests (counting can differ)"
 };
 
 let lang = localStorage.getItem("lang") || "en";
-const listeners = new Set();
-const subscribe = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
-export const setLang = (next) => { lang = next; localStorage.setItem("lang", next); listeners.forEach((fn) => fn()); };
+const listeners = new Set();
+
+const subscribe = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+export const setLang = (next) => {
+  if (!["en", "hi", "te"].includes(next)) return;
+
+  lang = next;
+  localStorage.setItem("lang", next);
+
+  listeners.forEach((fn) => fn());
+};
 
 export function useLang() {
   const current = useSyncExternalStore(subscribe, () => lang);
-  const t = (key) => (current === "en" ? english[key] : words[key]?.[current === "hi" ? 0 : 1]) || key;
+
+  const t = (key) => {
+    if (current === "en") {
+      return english[key] || key;
+    }
+
+    return words[key]?.[current === "hi" ? 0 : 1] || key;
+  };
+
   return { lang: current, t };
 }

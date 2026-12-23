@@ -1,6 +1,14 @@
+
 import { useLang } from "../services/i18n";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+const MAX_SIZE = 10 * 1024 * 1024;
+const ALLOWED_TYPES = [
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+];
 
 async function postExtract(file) {
   const form = new FormData();
@@ -16,8 +24,9 @@ async function postExtract(file) {
   if (!response.ok) {
     throw new Error(
       data?.error?.message_key ||
-      data?.detail ||
-      "Could not read the bill. Please try again."
+      (typeof data?.detail === "string"
+        ? data.detail
+        : "Could not read the bill. Please try again.")
     );
   }
 
@@ -35,9 +44,41 @@ function Upload({ onExtracted }) {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
+  const validateFile = (selectedFile) => {
+    if (!selectedFile) return "Please select your hospital bill first.";
+
+    const extension = selectedFile.name.split(".").pop()?.toLowerCase();
+    const validExtension = ["pdf", "jpg", "jpeg", "png"].includes(extension);
+
+    if (
+      !ALLOWED_TYPES.includes(selectedFile.type) ||
+      !validExtension
+    ) {
+      return "errors.unsupported_file_type";
+    }
+
+    if (selectedFile.size > MAX_SIZE) {
+      return "errors.file_too_large";
+    }
+
+    if (selectedFile.size === 0) {
+      return "The selected file is empty.";
+    }
+
+    return "";
+  };
+
+  const handleFileChange = (event) => {
+    const selectedFile = event.target.files?.[0] || null;
+    setFile(selectedFile);
+    setError(selectedFile ? validateFile(selectedFile) : "");
+  };
+
   const handleUpload = async () => {
-    if (!file) {
-      setError(t("Please select your hospital bill first."));
+    const validationError = validateFile(file);
+
+    if (validationError) {
+      setError(validationError);
       return;
     }
 
@@ -46,6 +87,7 @@ function Upload({ onExtracted }) {
 
     try {
       const data = await postExtract(file);
+
       onExtracted(data);
       navigate("/review");
     } catch (err) {
@@ -58,6 +100,7 @@ function Upload({ onExtracted }) {
   return (
     <main className="page">
       <h1>{t("Welcome to BillSaathi")}</h1>
+
       <p>{t("Understand your hospital bill with confidence.")}</p>
 
       <section className="upload-box">
@@ -67,24 +110,30 @@ function Upload({ onExtracted }) {
           type="file"
           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
           disabled={loading}
-          onChange={(event) => {
-            setFile(event.target.files?.[0] || null);
-            setError("");
-          }}
+          onChange={handleFileChange}
         />
 
         <p>{t("Supported formats: PDF, JPG and PNG.")}</p>
         <p>{t("Maximum size: 10 MB. Maximum pages: 10.")}</p>
 
-        <button onClick={handleUpload} disabled={loading || !file}>
+        {file && (
+          <p>
+            {t("Selected file")}: {file.name}
+          </p>
+        )}
+
+        <button
+          type="button"
+          onClick={handleUpload}
+          disabled={loading || !file || Boolean(error)}
+        >
           {t(loading ? "Reading your bill..." : "Upload Bill")}
         </button>
 
-        {file && <p>{t("Selected file")}: {file.name}</p>}
-
         {error && (
           <p role="alert" style={{ color: "#b45309" }}>
-            {t(error)} </p>
+            {t(error)}
+          </p>
         )}
 
         <p>
