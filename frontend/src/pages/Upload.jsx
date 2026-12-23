@@ -1,4 +1,4 @@
-
+import { useLang } from "../services/i18n";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -29,6 +29,7 @@ async function postExtract(file) {
 }
 
 function Upload({ onExtracted }) {
+  const { t } = useLang();
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +37,7 @@ function Upload({ onExtracted }) {
 
   const handleUpload = async () => {
     if (!file) {
-      setError("Please select your hospital bill first.");
+      setError(t("Please select your hospital bill first."));
       return;
     }
 
@@ -56,11 +57,11 @@ function Upload({ onExtracted }) {
 
   return (
     <main className="page">
-      <h1>Welcome to BillSaathi</h1>
-      <p>Understand your hospital bill with confidence.</p>
+      <h1>{t("Welcome to BillSaathi")}</h1>
+      <p>{t("Understand your hospital bill with confidence.")}</p>
 
       <section className="upload-box">
-        <h3>Upload Hospital Bill</h3>
+        <h3>{t("Upload Hospital Bill")}</h3>
 
         <input
           type="file"
@@ -72,24 +73,22 @@ function Upload({ onExtracted }) {
           }}
         />
 
-        <p>Supported formats: PDF, JPG and PNG.</p>
-        <p>Maximum size: 10 MB. Maximum pages: 10.</p>
+        <p>{t("Supported formats: PDF, JPG and PNG.")}</p>
+        <p>{t("Maximum size: 10 MB. Maximum pages: 10.")}</p>
 
         <button onClick={handleUpload} disabled={loading || !file}>
-          {loading ? "Reading your bill..." : "Upload Bill"}
+          {t(loading ? "Reading your bill..." : "Upload Bill")}
         </button>
 
-        {file && <p>Selected file: {file.name}</p>}
+        {file && <p>{t("Selected file")}: {file.name}</p>}
 
         {error && (
           <p role="alert" style={{ color: "#b45309" }}>
-            {error}
-          </p>
+            {t(error)} </p>
         )}
 
         <p>
-          Your bill is sent to Google's Gemini service for extraction.
-          Please review the extracted details before continuing.
+          {t("Your bill is sent to Google's Gemini service for extraction. Please review the extracted details before continuing.")}
         </p>
       </section>
     </main>

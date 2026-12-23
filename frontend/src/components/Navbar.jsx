@@ -1,15 +1,17 @@
+import { useLang } from "../services/i18n";
 import { Link } from "react-router-dom";
 
 function Navbar() {
+  const { t } = useLang();
   return (
     <nav className="navbar">
       <h2>BillSaathi</h2>
 
       <div>
-        <Link to="/">Upload</Link>
-        <Link to="/review">Review</Link>
-        <Link to="/report">Report</Link>
-        <Link to="/letter">Letter</Link>
+        <Link to="/">{t("Upload")}</Link>
+        <Link to="/review">{t("Review")}</Link>
+        <Link to="/report">{t("Report")}</Link>
+        <Link to="/letter">{t("Letter")}</Link>
       </div>
     </nav>
   );

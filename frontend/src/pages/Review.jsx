@@ -1,4 +1,4 @@
-
+import { useLang } from "../services/i18n";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -22,11 +22,12 @@ const inputStyle = {
 };
 
 function Review({ bill, warnings = [], onBillChange }) {
+  const { t } = useLang();
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
   if (!bill) {
-    return <main className="page">No bill available. Please upload again.</main>;
+    return <main className="page">{t("No bill available. Please upload again.")}</main>;
   }
 
   const updateField = (field, value) => {
@@ -67,9 +68,11 @@ function Review({ bill, warnings = [], onBillChange }) {
     onBillChange({ ...bill, items: updatedItems });
   };
 
+  const moneyFields = ["subtotal", "discount", "tax", "grand_total", "advance", "balance"];
+
   const handleConfirm = () => {
     if (!bill.items.length) {
-      setError("Please add at least one bill item.");
+      setError(t("Please add at least one bill item."));
       return;
     }
 
@@ -78,34 +81,30 @@ function Review({ bill, warnings = [], onBillChange }) {
     );
 
     if (invalidItem) {
-      setError("Please enter a description for every bill item.");
+      setError(t("Please enter a description for every bill item."));
       return;
     }
 
     setError("");
+    const two = (v) => (v === null || v === undefined || v === "" ? null : Number(v).toFixed(2));
+    const clean = { ...bill, items: bill.items.map((i) => ({ ...i, unit_rate: two(i.unit_rate), amount: two(i.amount) })) };
+    moneyFields.forEach((f) => { clean[f] = two(bill[f]); });
+    onBillChange(clean);
     navigate("/report");
   };
 
-  const moneyFields = [
-    "subtotal",
-    "discount",
-    "tax",
-    "grand_total",
-    "advance",
-    "balance",
-  ];
+  
 
   return (
     <main className="page">
-      <h1>Review Your Bill</h1>
+      <h1>{t("Review Your Bill")}</h1>
       <p>
-        Check the extracted details carefully and correct anything incorrect
-        before running the audit.
+        {t("Check the extracted details carefully and correct anything incorrect before running the audit.")}
       </p>
 
       {warnings.length > 0 && (
         <section>
-          <h3>Extraction warnings</h3>
+          <h3>{t("Extraction warnings")}</h3>
           <ul>
             {warnings.map((warning, index) => (
               <li key={`${warning.code}-${index}`}>
@@ -118,23 +117,23 @@ function Review({ bill, warnings = [], onBillChange }) {
       )}
 
       <section>
-        <h3>Bill details</h3>
+        <h3>{t("Bill details")}</h3>
 
-        <label>Hospital</label>
+        <label>{t("Hospital")}</label>
         <input
           style={inputStyle}
           value={bill.hospital || ""}
           onChange={(e) => updateField("hospital", e.target.value || null)}
         />
 
-        <label>Bill number</label>
+        <label>{t("Bill number")}</label>
         <input
           style={inputStyle}
           value={bill.bill_no || ""}
           onChange={(e) => updateField("bill_no", e.target.value || null)}
         />
 
-        <label>Admission date</label>
+        <label>{t("Admission date")}</label>
         <input
           style={inputStyle}
           type="date"
@@ -144,7 +143,7 @@ function Review({ bill, warnings = [], onBillChange }) {
           }
         />
 
-        <label>Discharge date</label>
+        <label>{t("Discharge date")}</label>
         <input
           style={inputStyle}
           type="date"
@@ -156,7 +155,7 @@ function Review({ bill, warnings = [], onBillChange }) {
       </section>
 
       <section>
-        <h3>Bill items</h3>
+        <h3>{t("Bill items")}</h3>
 
         <div style={{ overflowX: "auto", width: "100%" }}>
           <table
@@ -181,7 +180,7 @@ function Review({ bill, warnings = [], onBillChange }) {
                   "Action",
                 ].map((heading) => (
                   <th
-                    key={heading}
+                    key={t(heading)}
                     style={{
                       padding: "12px 8px",
                       border: "1px solid #ddd",
@@ -218,11 +217,10 @@ function Review({ bill, warnings = [], onBillChange }) {
                         updateItem(index, "category", e.target.value || null)
                       }
                     >
-                      <option value="">Unknown</option>
+                      <option value="">{t("Unknown")}</option>
                       {categories.map((category) => (
                         <option key={category} value={category}>
-                          {category}
-                        </option>
+                          {t(category)} </option>
                       ))}
                     </select>
                   </td>
@@ -296,7 +294,7 @@ function Review({ bill, warnings = [], onBillChange }) {
                     {typeof item.confidence === "number" &&
                       item.confidence <= 0.6 && (
                         <span style={{ color: "#b45309", display: "block" }}>
-                          Check this
+                          {t("Check this")}
                         </span>
                       )}
                   </td>
@@ -306,7 +304,7 @@ function Review({ bill, warnings = [], onBillChange }) {
                       type="button"
                       onClick={() => removeItem(index)}
                     >
-                      Remove
+                      {t("Remove")}
                     </button>
                   </td>
                 </tr>
@@ -320,17 +318,17 @@ function Review({ bill, warnings = [], onBillChange }) {
           onClick={addItem}
           style={{ marginTop: "15px" }}
         >
-          + Add Item
+          {t("+ Add Item")}
         </button>
       </section>
 
       <section>
-        <h3>Bill totals</h3>
+        <h3>{t("Bill totals")}</h3>
 
         {moneyFields.map((field) => (
           <div key={field} style={{ marginBottom: "12px" }}>
             <label style={{ textTransform: "capitalize" }}>
-              {field.replace("_", " ")}
+              {t(field)}
             </label>
 
             <input
@@ -352,12 +350,12 @@ function Review({ bill, warnings = [], onBillChange }) {
 
       {error && (
         <p role="alert" style={{ color: "#b45309" }}>
-          {error}
+          {t(error)}
         </p>
       )}
 
       <button type="button" onClick={handleConfirm}>
-        Confirm Bill and Check
+        {t("Confirm Bill and Check")}
       </button>
     </main>
   );

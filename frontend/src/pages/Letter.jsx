@@ -1,14 +1,16 @@
 
+import { useLang } from "../services/i18n";
 import { useMemo, useState } from "react";
 
 function Letter({ bill, report }) {
+  const { t, lang } = useLang();
   const [patient, setPatient] = useState("");
   const [selectedFlags, setSelectedFlags] = useState(
     () => (report?.flags || []).map((flag) => flag.id)
   );
-  const [language, setLanguage] = useState("en");
+
   const [letter, setLetter] = useState(null);
-  const [generatedLanguage, setGeneratedLanguage] = useState(null);
+  const generatedLanguage = letter?.lang;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -29,12 +31,12 @@ function Letter({ bill, report }) {
 
   const generateLetter = async () => {
     if (!patient.trim()) {
-      setError("Please enter the patient's name.");
+      setError(t("Please enter the patient's name."));
       return;
     }
 
     if (!selectedFlags.length) {
-      setError("Please select at least one item to ask about.");
+      setError(t("Please select at least one item to ask about."));
       return;
     }
 
@@ -46,7 +48,6 @@ function Letter({ bill, report }) {
     setLoading(true);
     setError("");
     setLetter(null);
-    setGeneratedLanguage(null);
 
     try {
       const response = await fetch("/api/letter", {
@@ -58,7 +59,7 @@ function Letter({ bill, report }) {
           bill,
           bill_hash: report.bill_hash,
           flags: selectedFlagObjects,
-          lang: language,
+          lang,
           patient: {
             name: patient.trim(),
           },
@@ -77,13 +78,13 @@ function Letter({ bill, report }) {
         throw new Error(
           data?.error?.message_key ||
           data?.detail ||
-          "Could not generate the letter."
+          t("Could not generate the letter.")
         );
       }
 
       let generatedText = "";
 
-      if (language === "en") {
+      if (lang === "en") {
         generatedText = data.en || "";
       } else {
         generatedText = data.local || "";
@@ -91,12 +92,12 @@ function Letter({ bill, report }) {
 
       if (!generatedText) {
         throw new Error(
-          `The ${language === "te" ? "Telugu" : language === "hi" ? "Hindi" : "English"} letter was not returned by the backend.`
+          `The ${lang === "te" ? "Telugu" : lang === "hi" ? "Hindi" : "English"} letter was not returned by the backend.`
         );
       }
 
-      setLetter(generatedText);
-      setGeneratedLanguage(language);
+      setLetter({ text: generatedText, lang });
+
     } catch (err) {
       setError(err.message);
     } finally {
@@ -112,40 +113,41 @@ function Letter({ bill, report }) {
 
   return (
     <main className="page">
-      <h1>Request for Bill Clarification</h1>
+      <h1>{t("Request for Bill Clarification")}</h1>
 
       <p>
-        Select the entries you want the hospital to explain.
-        These are potential discrepancies and should be verified.
+        {t(
+          "Select the entries you want the hospital to explain. These are potential discrepancies and should be verified."
+        )}
       </p>
 
-      <label>Patient name</label>
+      {/* Patient name label - white */}
+      <label
+        style={{
+          color: "#ffffff",
+          WebkitTextFillColor: "#ffffff",
+        }}
+      >
+        {t("Patient name")}
+      </label>
+
+      {/* Patient name input - black text on white background */}
       <input
         type="text"
         value={patient}
         onChange={(e) => setPatient(e.target.value)}
-        placeholder="Enter patient name"
+        style={{
+          color: "#000000",
+          WebkitTextFillColor: "#000000",
+          backgroundColor: "#ffffff",
+          caretColor: "#000000",
+        }}
       />
 
-      <label>Letter language</label>
-      <select
-        value={language}
-        onChange={(e) => {
-          setLanguage(e.target.value);
-          setLetter(null);
-          setGeneratedLanguage(null);
-          setError("");
-        }}
-      >
-        <option value="en">English</option>
-        <option value="te">Telugu</option>
-        <option value="hi">Hindi</option>
-      </select>
-
-      <h3>Items to include</h3>
+      <h3>{t("Items to include")}</h3>
 
       {flags.length === 0 ? (
-        <p>No audit flags are available.</p>
+        <p>{t("No audit flags are available.")}</p>
       ) : (
         flags.map((flag) => (
           <label
@@ -165,9 +167,14 @@ function Letter({ bill, report }) {
             />
 
             {" "}
-            {flag.id} — {flag.check}
-            {" "}
-            {flag.message?.en || flag.message?.text || flag.message || ""}
+            {t(flag.check)}:{" "}
+            {flag.item_ids
+              .slice(0, 3)
+              .map(
+                (id) =>
+                  bill.items.find((i) => i.id === id)?.description
+              )
+              .join(", ")}
           </label>
         ))
       )}
@@ -177,19 +184,19 @@ function Letter({ bill, report }) {
         onClick={generateLetter}
         disabled={loading}
       >
-        {loading ? "Generating letter..." : "Generate Letter"}
+        {t(loading ? "Generating letter..." : "Generate Letter")}
       </button>
 
       {error && (
         <p role="alert" style={{ color: "#b45309" }}>
-          {error}
+          {t(error)}
         </p>
       )}
 
-      {letter && (
+      {letter && generatedLanguage === lang && (
         <section>
           <h3>
-            Letter Preview ({languageNames[generatedLanguage]})
+            {t("Letter Preview")} ({languageNames[generatedLanguage]})
           </h3>
 
           <pre
@@ -199,11 +206,11 @@ function Letter({ bill, report }) {
               lineHeight: 1.6,
             }}
           >
-            {letter}
+            {letter.text}
           </pre>
 
           <button type="button" onClick={() => window.print()}>
-            Save as PDF
+            {t("Save as PDF")}
           </button>
         </section>
       )}

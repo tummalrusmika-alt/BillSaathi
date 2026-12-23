@@ -6,6 +6,7 @@ import Report from "./pages/Report";
 import Letter from "./pages/Letter";
 import Navbar from "./components/Navbar";
 import LanguageToggle from "./components/LanguageToggle";
+import { useLang, setLang } from "./services/i18n";
 import "./App.css";
 
 function AppContent() {
@@ -15,7 +16,7 @@ function AppContent() {
   const [report, setReport] = useState(null);
   const [editVersion, setEditVersion] = useState(0);
   const [auditedVersion, setAuditedVersion] = useState(null);
-  const [language, setLanguage] = useState("en");
+  const { lang: language } = useLang();
 
   const updateBill = (next) => { setBill(next); setEditVersion((v) => v + 1); };
   const saveExtracted = (data) => {
@@ -32,7 +33,7 @@ function AppContent() {
     <>
       <Navbar />
       <div className="language-selector">
-        <LanguageToggle language={language} setLanguage={setLanguage} />
+        <LanguageToggle language={language} setLanguage={setLang} />
       </div>
       <Routes>
         <Route path="/" element={<Upload onExtracted={saveExtracted} />} />

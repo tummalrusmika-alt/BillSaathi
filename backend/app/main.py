@@ -442,12 +442,19 @@ async def extract_bill(file: UploadFile = File(...)):
             "errors.extraction_failed",
             details,
         )
+    except Exception as exc:
+        import logging
 
-    except Exception:
+        logging.exception("Bill extraction failed")
+
         return error_response(
             502,
             "EXTRACTION_FAILED",
             "errors.extraction_failed",
+            {
+                "reason": str(exc),
+                "model": GEMINI_MODEL,
+            },
         )
 
     finally:
