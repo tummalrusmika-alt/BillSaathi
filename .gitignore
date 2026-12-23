@@ -36,3 +36,5 @@ frontend/dist/
 # Other Node.js dependencies and build output
 **/node_modules/
 **/dist/
+__pycache__/
+*.py[cod]
