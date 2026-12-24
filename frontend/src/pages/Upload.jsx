@@ -1,4 +1,3 @@
-
 import { useLang } from "../services/i18n";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -97,12 +96,40 @@ function Upload({ onExtracted }) {
       <section className="upload-box">
         <h3>{t("Upload Hospital Bill")}</h3>
 
-        <input
-          type="file"
-          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-          disabled={loading}
-          onChange={handleFileChange}
-        />
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: "stretch" }}>
+          <div style={{ flex: "2 1 300px", minWidth: 0, display: "grid" }}>
+            <input
+              type="file"
+              accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+              disabled={loading}
+              onChange={handleFileChange}
+            />
+          </div>
+
+          <aside
+            style={{
+              flex: "1 1 200px",
+              background: "#fff7e6",
+              borderLeft: "5px solid #f0a000",
+              borderRadius: "10px",
+              padding: "12px 14px",
+            }}
+          >
+            <strong>{t("Did you know?")}</strong>
+            <p style={{ margin: "6px 0" }}>
+              {t("Only 28% said their hospital bill listed every charge.")}
+            </p>
+            <small>
+              <a
+                href="https://www.outlookmoney.com/news/hospital-bills-still-lack-itemised-charges-83-per-cent-want-standard-made-mandatory"
+                target="_blank"
+                rel="noreferrer"
+              >
+                LocalCircles survey, 2026
+              </a>
+            </small>
+          </aside>
+        </div>
 
         <p>{t("Supported formats: PDF, JPG and PNG.")}</p>
         <p>{t("Maximum size: 10 MB. Maximum pages: 10.")}</p>

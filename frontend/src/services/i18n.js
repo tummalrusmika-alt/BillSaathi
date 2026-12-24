@@ -6,6 +6,8 @@ import te from "../../../locales/te.json";
 const locales = { en, hi, te };
 
 const words = {
+    "Did you know?": ["क्या आप जानते हैं?", "మీకు తెలుసా?"],
+      "Only 28% said their hospital bill listed every charge.": ["केवल 28% ने कहा कि उनके अस्पताल बिल में हर शुल्क अलग से लिखा था।", "తమ ఆసుపత్రి బిల్లులో ప్రతి ఛార్జీ విడిగా ఉందని 28% మంది మాత్రమే చెప్పారు."],
   "Review and confirm your bill before running the check.": ["जाँच से पहले अपना बिल देखें और पुष्टि करें।", "తనిఖీకి ముందు మీ బిల్లును సరిచూసి నిర్ధారించండి."],
   "Enter the bill myself": ["बिल खुद भरें", "బిల్లును నేనే నమోదు చేస్తాను"],
   "Want to try BillSaathi first?": ["पहले BillSaathi आज़माना चाहेंगे?", "ముందుగా BillSaathi ప్రయత్నిస్తారా?"],
