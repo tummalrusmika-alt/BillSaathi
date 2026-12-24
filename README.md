@@ -36,69 +36,43 @@ The application extracts bill details, lets the patient review and correct them,
 
 ## Requirements
 
+- Windows
 - Python 3.11 or later
-- Node.js 20.19 or later
-- npm
-- Git
+- Node.js 20.19 or later (includes npm)
 - Gemini API key for bill extraction
 
 ## Setup
 
-Clone the repository:
+Clone or download the repository:
 
 ```bash
 git clone https://github.com/tummalrusmika-alt/BillSaathi.git
 cd BillSaathi
 ```
 
-Create a Python virtual environment:
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-Install backend dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=your_configured_gemini_model
-```
-
-Keep `.env` private. Never commit API keys.
-
-Install frontend dependencies:
-
-```bash
-cd frontend
-npm install
-cd ..
-```
-
 ## Run the application
 
-From the project root, run:
+From the project root, double-click `start.bat` or run:
 
-```bash
+```bat
 .\start.bat
 ```
 
-**Important: The first launch may take a little longer** because the launcher creates the Python environment and installs the required dependencies. Please wait and do not close the setup window while it is working.
+The launcher handles the setup and startup automatically:
 
-When startup completes, two command windows should be open:
+1. Checks that Python, Node.js, and npm are installed.
+2. Creates the Python virtual environment if it does not exist.
+3. Installs the backend dependencies.
+4. Creates the `.env` file on the first run and opens it in Notepad. Add your Gemini API key, save the file, close Notepad, and press a key in the command window to continue.
+5. Installs frontend dependencies if they are not already installed.
+6. Starts the backend and frontend in separate command windows.
+7. Opens BillSaathi in your default web browser.
 
-- **Backend window:** runs the FastAPI server.
-- **Frontend window:** runs the Vite development server.
+**The first launch can take a few minutes** while dependencies are installed. Let the process finish and do not close the setup window or either server window. On later launches, the existing environment and dependencies are reused, so startup should be quicker.
 
-The launcher will try to open the application in your web browser automatically. Wait until the frontend command window displays its local URL (usually `http://localhost:5173`). If the browser opened before the frontend was ready, wait for that URL to appear and then refresh the browser page.
+If the browser opens before the frontend is ready, wait briefly for the frontend command window to display its local URL, then refresh the browser page.
 
-Keep both command windows open while using BillSaathi. Closing either window will stop the corresponding server.
+Keep both the backend and frontend command windows open while using the application. Closing them stops the local servers.
 
 - Backend: http://127.0.0.1:8000
 - Frontend: http://localhost:5173
