@@ -1,5 +1,6 @@
 
 import re
+import os
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
@@ -9,7 +10,19 @@ from rapidfuzz.fuzz import token_sort_ratio
 ZERO = Decimal("0.00")
 ONE = Decimal("1.00")
 RULES_VERSION = "2.0"
-ROOM_DAY_ALLOWANCE = 1
+ROOM_DAY_ALLOWANCE = int(os.getenv("ROOM_DAY_ALLOWANCE", "1"))
+
+
+def inr(value):
+    """Format an amount with Indian digit grouping: Rs. 1,23,456.00."""
+    text = f"{money(value):.2f}"
+    sign = "-" if text.startswith("-") else ""
+    whole, paise = text.lstrip("-").split(".")
+    if len(whole) > 3:
+        head, tail = whole[:-3], whole[-3:]
+        head = re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", head)
+        whole = f"{head},{tail}"
+    return f"Rs. {sign}{whole}.{paise}"
 
 
 def money(value):
@@ -51,7 +64,7 @@ def make_flag(
         "severity": severity,
         "item_ids": sorted(set(item_ids)),
         "review_amount": f"{review_amount:.2f}",
-        "review_amount_display": f"Rs. {review_amount:,.2f}",
+        "review_amount_display": inr(review_amount),
         "counted_amount": "0.00",
         "counted_amount_display": "Rs. 0.00",
         "related_flag_ids": [],
@@ -159,11 +172,17 @@ def run_audit(bill):
                 difference,
                 "The quantity multiplied by the unit rate differs from the printed amount.",
                 [
-                    f"Quantity x unit rate = Rs. {expected:,.2f}",
-                    f"Printed amount = Rs. {actual:,.2f}",
-                    f"Difference = Rs. {difference:,.2f}",
+                    f"Quantity x unit rate = {inr(expected)}",
+                    f"Printed amount = {inr(actual)}",
+                    f"Difference = {inr(difference)}",
                 ],
-                {"expected_amount": f"{expected:.2f}"},
+                {
+                    "item": item.get("description"),
+                    "qty": str(item.get("qty")),
+                    "rate": inr(rate),
+                    "expected": inr(expected),
+                    "amount": inr(actual),
+                },
             ))
 
     # ---------------------------------------------------------
@@ -206,11 +225,15 @@ def run_audit(bill):
                 raw_difference,
                 "The sum of the printed line amounts differs from the stated subtotal.",
                 [
-                    f"Printed line sum = Rs. {printed_line_sum:,.2f}",
-                    f"Stated subtotal = Rs. {money(subtotal):,.2f}",
-                    f"Adjusted residual after C1 = Rs. {c2_residual:,.2f}",
+                    f"Printed line sum = {inr(printed_line_sum)}",
+                    f"Stated subtotal = {inr(money(subtotal))}",
+                    f"Adjusted residual after C1 = {inr(c2_residual)}",
                 ],
-                {"adjusted_residual": f"{c2_residual:.2f}"},
+                {
+                    "computed": inr(printed_line_sum),
+                    "stated": inr(subtotal),
+                    "diff": inr(raw_difference),
+                },
             )
             flags.append(c2_flag)
 
@@ -258,10 +281,14 @@ def run_audit(bill):
                 total_difference,
                 "The subtotal, discount and tax do not reconcile with the grand total.",
                 [
-                    f"Calculated total = Rs. {calculated_total:,.2f}",
-                    f"Printed grand total = Rs. {money(data['grand_total']):,.2f}",
+                    f"Calculated total = {inr(calculated_total)}",
+                    f"Printed grand total = {inr(money(data['grand_total']))}",
                 ],
-                {"consequence_of_c2": consequence},
+                {
+                    "consequence_of_c2": consequence,
+                    "expected": inr(calculated_total),
+                    "stated": inr(data["grand_total"]),
+                },
             )
 
             flags.append(c3_total_flag)
@@ -287,10 +314,14 @@ def run_audit(bill):
                 balance_difference,
                 "The grand total minus the advance differs from the printed balance.",
                 [
-                    f"Calculated balance = Rs. {calculated_balance:,.2f}",
-                    f"Printed balance = Rs. {money(data['balance']):,.2f}",
+                    f"Calculated balance = {inr(calculated_balance)}",
+                    f"Printed balance = {inr(money(data['balance']))}",
                 ],
-                {"type": "balance"},
+                {
+                    "type": "balance",
+                    "expected": inr(calculated_balance),
+                    "stated": inr(data["balance"]),
+                },
             )
 
             flags.append(c3_balance_flag)
@@ -305,8 +336,6 @@ def run_audit(bill):
     for item in items:
         duplicate_groups[item_signature(item)].append(item)
 
-    c4_extra_ids = set()
-
     for group in duplicate_groups.values():
         if len(group) < 2:
             continue
@@ -314,8 +343,6 @@ def run_audit(bill):
         first = group[0]
 
         for later in group[1:]:
-            c4_extra_ids.add(later["id"])
-
             flags.append(make_flag(
                 "C4",
                 "clarify",
@@ -326,6 +353,12 @@ def run_audit(bill):
                 [
                     "The later matching entry is included for review."
                 ],
+                {
+                    "item": first.get("description"),
+                    "date": str(first.get("date") or "-"),
+                    "count": len(group),
+                    "review_item_ids": [later["id"]],
+                },
             ))
 
     # ---------------------------------------------------------
@@ -377,7 +410,14 @@ def run_audit(bill):
                     [
                         "Both entries are shown for comparison."
                     ],
-                    {"similarity_score": score},
+                    {
+                        "similarity_score": score,
+                        "item_a": first.get("description"),
+                        "item_b": later.get("description"),
+                        "date": str(first.get("date") or "-"),
+                        "amount": inr(later["amount"]),
+                        "review_item_ids": [later["id"]],
+                    },
                 ))
 
     # ---------------------------------------------------------
@@ -413,20 +453,25 @@ def run_audit(bill):
         if len(signatures) == 1:
             continue
 
-        group_ids = [item["id"] for item in group]
+        later_items = group[1:]
 
-        for item in group[1:]:
-            flags.append(make_flag(
-                "C6",
-                "clarify",
-                "review",
-                group_ids,
-                money(item.get("amount")),
-                "This description and date appear more than once with different values. Please verify the entries.",
-                [
-                    "The first entry is used as a comparison baseline only."
-                ],
-            ))
+        flags.append(make_flag(
+            "C6",
+            "clarify",
+            "review",
+            [item["id"] for item in group],
+            sum((money(item.get("amount")) for item in later_items), ZERO),
+            "This description and date appear more than once with different values. Please verify the entries.",
+            [
+                "The first entry is used as a comparison baseline only."
+            ],
+            {
+                "item": group[0].get("description"),
+                "date": str(group[0].get("date") or "-"),
+                "count": len(group),
+                "review_item_ids": [item["id"] for item in later_items],
+            },
+        ))
 
     # ---------------------------------------------------------
     # C7: Item date outside the admission/discharge period.
@@ -447,6 +492,13 @@ def run_audit(bill):
                     [item["id"]],
                     money(item.get("amount")),
                     "This item date is outside the recorded admission and discharge dates. Please verify it.",
+                    params={
+                        "item": item.get("description"),
+                        "date": str(item_date),
+                        "admission": str(admission),
+                        "discharge": str(discharge),
+                        "review_item_ids": [item["id"]],
+                    },
                 ))
 
     # ---------------------------------------------------------
@@ -498,9 +550,16 @@ def run_audit(bill):
                             f"Stay nights = {nights}",
                             f"Default allowance = {ROOM_DAY_ALLOWANCE}",
                             f"Room or bed quantity = {total_qty}",
-                            f"Amount to review = Rs. {review_amount:,.2f}",
+                            f"Amount to review = {inr(review_amount)}",
                         ],
-                        {"room_day_allowance": ROOM_DAY_ALLOWANCE},
+                        {
+                            "room_day_allowance": ROOM_DAY_ALLOWANCE,
+                            "item": ", ".join(dict.fromkeys(
+                                item.get("description") for item in room_items
+                            )),
+                            "billed": str(total_qty),
+                            "nights": nights,
+                        },
                     )
 
                     flags.append(c8_flag)
@@ -615,28 +674,13 @@ def run_audit(bill):
         if flag["check"] == "C8":
             continue
 
-        for item_id in flag["item_ids"]:
+        for item_id in flag["params"].get("review_item_ids", []):
             if item_id in c1_ids:
                 continue
 
-            item = item_by_id[item_id]
-            item_amount = money(item.get("amount"))
-
-            if flag["check"] == "C4":
-                if item_id not in c4_extra_ids:
-                    continue
-                candidate = min(
-                    money(flag["review_amount"]),
-                    item_amount,
-                )
-
-            elif flag["check"] in ("C5", "C6", "C7"):
-                candidate = item_amount
-
-            else:
-                continue
-
-            candidates[item_id].append((flag, candidate))
+            candidates[item_id].append(
+                (flag, money(item_by_id[item_id].get("amount")))
+            )
 
     counted_by_flag = defaultdict(lambda: ZERO)
 
@@ -712,7 +756,7 @@ def run_audit(bill):
             counted = counted_by_flag[flag["id"]]
             flag["counted_amount"] = f"{counted:.2f}"
             flag["counted_amount_display"] = (
-                f"Rs. {counted:,.2f}"
+                inr(counted)
             )
             clarify_total += counted
 
@@ -720,7 +764,7 @@ def run_audit(bill):
     for flag in flags:
         counted = money(flag["counted_amount"])
         flag["counted_amount_display"] = (
-            f"Rs. {counted:,.2f}"
+            inr(counted)
         )
 
     return {

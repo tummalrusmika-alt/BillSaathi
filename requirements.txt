@@ -11,10 +11,7 @@ pytest
 
 # PDF and image processing
 pymupdf
-pypdf
-pypdfium2
 pillow
-pytesseract
 
 # Google AI extraction
 google-genai==3.12.0

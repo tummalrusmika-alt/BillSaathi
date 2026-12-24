@@ -22,7 +22,7 @@
         "date": "2026-12-20",
         "qty": 1,
         "unit_rate": "800.00",
-        "amount": "1000.00",
+        "amount": "800.00",
         "confidence": 1.0
       },
       {
@@ -32,7 +32,7 @@
         "date": "2026-12-20",
         "qty": 1,
         "unit_rate": "500.00",
-        "amount": "500.00",
+        "amount": "600.00",
         "confidence": 1.0
       },
       {
@@ -67,7 +67,7 @@
     {
       "check": "C1",
       "item_ids": [
-        "i2"
+        "i3"
       ]
     },
     {
@@ -82,8 +82,8 @@
       ]
     }
   ],
-  "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "calc_total": "900.00",
+  "clarify_total": "800.00",
   "legit_note": null,
   "obscured_fields": []
 }

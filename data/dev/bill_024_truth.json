@@ -75,12 +75,13 @@
     {
       "check": "C8",
       "item_ids": [
+        "i1",
         "i5"
       ]
     }
   ],
-  "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "calc_total": "9000.00",
+  "clarify_total": "6000.00",
   "legit_note": null,
   "obscured_fields": []
 }

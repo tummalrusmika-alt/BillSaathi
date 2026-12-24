@@ -220,11 +220,11 @@ def make_scenario(number: int):
 
     elif number == 15:
         a = add_item(
-            bill, "Radiology imaging", "Lab",
+            bill, "Radiology imaging scan", "Lab",
             "2026-12-21", 1, "450.00"
         )
         b = add_item(
-            bill, "Radiology scan", "Lab",
+            bill, "Radiology imaging scans", "Lab",
             "2026-12-21", 1, "450.00"
         )
         recalculate(bill)
@@ -244,7 +244,7 @@ def make_scenario(number: int):
             "2026-12-20", 5, "2000.00"
         )
         recalculate(bill)
-        flags = [{"check": "C8", "item_ids": [a]}]
+        flags = [{"check": "C8", "item_ids": ["i1", a]}]
 
     elif number == 18:
         bill["items"][2]["amount"] = "800.00"
@@ -272,7 +272,7 @@ def make_scenario(number: int):
 
         a = add_item(
             bill, "Radiology imaging", "Lab",
-            "2026-12-25", 1, "450.00"
+            "2026-12-25", 1, "450.00", "650.00"
         )
         recalculate(bill)
 
@@ -285,7 +285,7 @@ def make_scenario(number: int):
             "2026-12-21", 5, "900.00"
         )
         recalculate(bill)
-        flags = [{"check": "C8", "item_ids": [a]}]
+        flags = [{"check": "C8", "item_ids": ["i1", a]}]
 
     elif number == 22:
         bill["items"][3]["unit_rate"] = None
@@ -337,7 +337,7 @@ def make_scenario(number: int):
         flags = [
             {"check": "C2", "item_ids": []},
             {"check": "C3", "item_ids": []},
-            {"check": "C8", "item_ids": [a]},
+            {"check": "C8", "item_ids": ["i1", a]},
         ]
 
     elif number == 25:
@@ -362,18 +362,19 @@ def make_scenario(number: int):
 
     elif number == 26:
         a = add_item(
-            bill, "Radiology imaging", "Lab",
+            bill, "Radiology imaging scan", "Lab",
             "2026-12-25", 1, "450.00"
         )
         b = add_item(
-            bill, "Radiology scan", "Lab",
+            bill, "Radiology imaging scans", "Lab",
             "2026-12-25", 1, "450.00"
         )
         recalculate(bill)
 
         flags = [
             {"check": "C5", "item_ids": [a, b]},
-            {"check": "C7", "item_ids": [a, b]},
+            {"check": "C7", "item_ids": [a]},
+            {"check": "C7", "item_ids": [b]},
         ]
 
     elif number == 27:
@@ -389,11 +390,11 @@ def make_scenario(number: int):
 
         flags = [
             {"check": "C4", "item_ids": [a, b]},
-            {"check": "C8", "item_ids": [a, b]},
+            {"check": "C8", "item_ids": ["i1", a, b]},
         ]
 
     elif number == 28:
-        bill["items"][1]["amount"] = "1000.00"
+        bill["items"][2]["amount"] = "600.00"
 
         a = add_item(
             bill, "Doctor consultation", "Consultation",
@@ -401,7 +402,7 @@ def make_scenario(number: int):
         )
 
         flags = [
-            {"check": "C1", "item_ids": ["i2"]},
+            {"check": "C1", "item_ids": ["i3"]},
             {"check": "C2", "item_ids": []},
             {"check": "C4", "item_ids": ["i2", a]},
         ]
@@ -430,18 +431,35 @@ def make_scenario(number: int):
             "2026-12-20", 5, "900.00"
         )
         b = add_item(
-            bill, "Radiology imaging", "Lab",
+            bill, "Radiology imaging scan", "Lab",
+            "2026-12-25", 1, "450.00"
+        )
+        c = add_item(
+            bill, "Radiology imaging scans", "Lab",
             "2026-12-25", 1, "450.00"
         )
         recalculate(bill)
 
         flags = [
-            {"check": "C5", "item_ids": ["i3", b]},
+            {"check": "C5", "item_ids": [b, c]},
             {"check": "C7", "item_ids": [b]},
-            {"check": "C8", "item_ids": [a]},
+            {"check": "C7", "item_ids": [c]},
+            {"check": "C8", "item_ids": ["i1", a]},
         ]
 
     return bill, flags, note, obscured
+
+
+# (calc_total, clarify_total), worked out by hand from the rules specification.
+# Scenarios not listed expect (0, 0).
+TOTALS = {
+    9: (0, 700), 10: (0, 700),
+    11: (100, 0), 12: (200, 0), 13: (0, 450), 14: (0, 700),
+    15: (0, 450), 16: (0, 500), 17: (0, 6000), 18: (300, 0),
+    19: (0, 500), 20: (200, 0), 21: (0, 3600), 22: (0, 600),
+    23: (700, 500), 24: (9000, 6000), 25: (0, 1300), 26: (0, 900),
+    27: (0, 12000), 28: (900, 800), 29: (1500, 500), 30: (0, 4500),
+}
 
 
 def save_record(
@@ -462,8 +480,8 @@ def save_record(
     truth = build_truth(
         bill=clean_bill,
         expected_flags=expected_flags or [],
-        calc_total="0.00",
-        clarify_total="0.00",
+        calc_total=money(Decimal(TOTALS.get(int(bill["bill_no"][1:]), (0, 0))[0])),
+        clarify_total=money(Decimal(TOTALS.get(int(bill["bill_no"][1:]), (0, 0))[1])),
         legit_note=legit_note,
         obscured_fields=obscured_fields or [],
     )

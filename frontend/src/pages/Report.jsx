@@ -1,6 +1,7 @@
 import { useLang } from "../services/i18n";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { postJson } from "../services/api";
 
 const money = (value) =>
   `Rs. ${Number(value ?? 0).toLocaleString("en-IN", {
@@ -8,8 +9,15 @@ const money = (value) =>
     maximumFractionDigits: 2,
   })}`;
 
-function Report({ bill, report, reportIsStale, onAuditComplete }) {
-  const { t, lang } = useLang();
+function Report({
+  bill,
+  report,
+  reportIsStale,
+  onAuditComplete,
+  choices,
+  onChoicesChange,
+}) {
+  const { t, lang, ui } = useLang();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -22,70 +30,32 @@ function Report({ bill, report, reportIsStale, onAuditComplete }) {
     };
   }, [lang]);
 
-  const describe = (flag) => {
-    const ids =
-      flag.check === "C2" || flag.check === "C3"
-        ? []
-        : flag.item_ids || [];
-
-    const names = [
-      ...new Set(
-        ids
-          .map((id) =>
-            bill?.items?.find((item) => item.id === id)?.description
-          )
-          .filter(Boolean)
-      ),
-    ];
-
-    return `${names.length ? names.join(", ") + ": " : ""}${t(
-      flag.check
-    )}. ${t("Potential discrepancy, please verify.")}`;
-  };
-
-  const translateLine = (line) => {
-    const [label, ...rest] = line.split(" = ");
-
-    if (rest.length) {
-      return `${t(label)} = ${rest.join(" = ")}`;
-    }
-
-    return lang === "en" ? line : "";
-  };
-
   const runAudit = async () => {
-    if (!bill) {
-      setError(t("No bill available. Please upload again."));
-      return;
-    }
-
     setLoading(true);
     setError("");
 
     try {
-      const response = await fetch("/api/audit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ bill, lang }),
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok || !Array.isArray(data.flags)) {
-        throw new Error(
-          data?.error?.message_key || "errors.audit_failed"
-        );
-      }
-
-      onAuditComplete(data);
+      onAuditComplete(await postJson("/api/audit", { bill, lang }));
     } catch (err) {
-      setError(err.message || "errors.audit_failed");
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
+
+  // Fetch the same report again when the language changes.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (report && !reportIsStale && report.lang !== lang) runAudit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
+
+  const choice = (id) => choices[id] || { checked: false, include: true };
+
+  const setChoice = (id, key, value) =>
+    onChoicesChange({ ...choices, [id]: { ...choice(id), [key]: value } });
+
+  const numberOf = (id) => report.flags.findIndex((flag) => flag.id === id) + 1;
 
   const listen = () => {
     setError("");
@@ -112,7 +82,7 @@ function Report({ bill, report, reportIsStale, onAuditComplete }) {
       `${t("Entries to review")}: ${money(
         report.summary?.clarify_total
       )}.`,
-      ...(report.flags || []).map(describe),
+      ...report.flags.map((flag) => flag.message),
     ].join(" ");
 
     window.speechSynthesis.cancel();
@@ -161,6 +131,8 @@ function Report({ bill, report, reportIsStale, onAuditComplete }) {
 
       {report && !reportIsStale && (
         <>
+          <p>{ui.patient_confirmation}</p>
+
           <section className="summary">
             <h3>{t("Calculation differences")}</h3>
             <p>{money(summary.calc_total)}</p>
@@ -177,18 +149,45 @@ function Report({ bill, report, reportIsStale, onAuditComplete }) {
             {t("Flags found")}: {report.flags.length}
           </p>
 
-          {report.flags.map((flag) => (
+          {report.flags.length === 0 && <p>{ui.no_flags}</p>}
+
+          {report.flags.map((flag, index) => (
             <section className="summary" key={flag.id}>
-              <p>{describe(flag)}</p>
+              <p>
+                <strong>
+                  {index + 1}.{" "}
+                  {flag.kind === "calc" ? ui.calculation_difference : ui.worth_reviewing}
+                </strong>
+              </p>
+
+              <p>{flag.message}</p>
+
+              {flag.calculation.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
 
               <p>
                 {t("Amount to review")}: {money(flag.review_amount)}
               </p>
 
-              {(flag.calculation || []).map((line, index) => (
-                <p key={`${flag.id}-${index}`}>
-                  {translateLine(line)}
+              {flag.related_flag_ids.length > 0 && (
+                <p>
+                  {t("Linked with")}: #{flag.related_flag_ids.map(numberOf).join(", #")}
                 </p>
+              )}
+
+              {[
+                ["checked", ui.checked_against_bill],
+                ["include", ui.include_in_letter],
+              ].map(([key, label]) => (
+                <label key={key} style={{ display: "block" }}>
+                  <input
+                    type="checkbox"
+                    checked={choice(flag.id)[key]}
+                    onChange={(e) => setChoice(flag.id, key, e.target.checked)}
+                  />{" "}
+                  {label}
+                </label>
               ))}
             </section>
           ))}
@@ -216,6 +215,7 @@ function Report({ bill, report, reportIsStale, onAuditComplete }) {
 
           <button
             type="button"
+            disabled={!report.flags.some((flag) => choice(flag.id).include)}
             onClick={() => navigate("/letter")}
           >
             {t("Prepare Clarification Letter")}

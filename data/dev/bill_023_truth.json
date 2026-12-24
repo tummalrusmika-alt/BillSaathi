@@ -81,8 +81,8 @@
       ]
     }
   ],
-  "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "calc_total": "700.00",
+  "clarify_total": "500.00",
   "legit_note": "One item date is unreadable; C7 skips that item.",
   "obscured_fields": [
     "items.i4.date"

@@ -1,6 +1,24 @@
 import { useSyncExternalStore } from "react";
+import en from "../../../locales/en.json";
+import hi from "../../../locales/hi.json";
+import te from "../../../locales/te.json";
+
+const locales = { en, hi, te };
 
 const words = {
+  "Enter the bill myself": ["बिल खुद भरें", "బిల్లును నేనే నమోదు చేస్తాను"],
+  "Want to try BillSaathi first?": ["पहले BillSaathi आज़माना चाहेंगे?", "ముందుగా BillSaathi ప్రయత్నిస్తారా?"],
+  "Use a fictional sample hospital bill to explore the features.": ["सुविधाएँ देखने के लिए काल्पनिक नमूना बिल इस्तेमाल करें।", "ఫీచర్లు చూడటానికి కల్పిత నమూనా బిల్లును వాడండి."],
+  "Sample bills use saved values, so they work without the AI service.": ["नमूना बिल पहले से सहेजे मान इस्तेमाल करते हैं, इसलिए AI सेवा के बिना चलते हैं।", "నమూనా బిల్లులు ముందే భద్రపరచిన విలువలు వాడతాయి, కాబట్టి AI సేవ లేకుండా పనిచేస్తాయి."],
+  "Try Clean Sample": ["साफ़ नमूना आज़माएँ", "సరైన నమూనా ప్రయత్నించండి"],
+  "Try Discrepancy Sample": ["अंतर वाला नमूना आज़माएँ", "తేడాల నమూనా ప్రయత్నించండి"],
+  "View PDF": ["PDF देखें", "PDF చూడండి"],
+  "Please wait...": ["कृपया रुकें...", "దయచేసి వేచి ఉండండి..."],
+  "Typed by you": ["आपने भरा", "మీరు నమోదు చేశారు"],
+  "Please enter at least one amount.": ["कम से कम एक राशि भरें।", "కనీసం ఒక మొత్తం నమోదు చేయండి."],
+  "Please check the bill values.": ["बिल के मान जाँचें।", "బిల్లు విలువలు సరిచూడండి."],
+  "Some values could not be read. Check them against your bill.": ["कुछ मान पढ़े नहीं जा सके। अपने बिल से मिलाएँ।", "కొన్ని విలువలు చదవలేకపోయాం. మీ బిల్లుతో సరిచూడండి."],
+  "Linked with": ["इससे जुड़ा", "దీనితో సంబంధం"],
   "Please select your hospital bill first.": ["पहले अपना अस्पताल बिल चुनें।", "ముందుగా మీ ఆసుపత్రి బిల్లును ఎంచుకోండి."],
   "Upload failed. Please try again.": ["अपलोड नहीं हुआ। फिर कोशिश करें।", "అప్‌లోడ్ విఫలమైంది. మళ్లీ ప్రయత్నించండి."],
   "The selected file is empty.": ["चुनी गई फ़ाइल खाली है।", "ఎంచుకున్న ఫైల్ ఖాళీగా ఉంది."],
@@ -69,11 +87,6 @@ const words = {
   "Generating letter...": ["पत्र बन रहा है...", "లేఖ తయారవుతోంది..."],
   "Generate Letter": ["पत्र बनाएँ", "లేఖ తయారు చేయండి"],
 
-  "errors.extraction_failed": ["बिल पढ़ा नहीं जा सका।", "బిల్లు చదవలేకపోయాం."],
-  "errors.invalid_bill": ["बिल के मान जाँचें।", "బిల్లు విలువలు సరిచూడండి."],
-  "errors.audit_failed": ["जाँच पूरी नहीं हुई।", "తనిఖీ పూర్తి కాలేదు."],
-  "errors.unsupported_file_type": ["PDF, JPG या PNG अपलोड करें।", "PDF, JPG లేదా PNG అప్‌లోడ్ చేయండి."],
-  "errors.file_too_large": ["फ़ाइल बहुत बड़ी है।", "ఫైల్ చాలా పెద్దది."],
 
   "Printed amount": ["बिल में राशि", "బిల్లులో మొత్తం"],
   "Quantity x unit rate": ["मात्रा x दर", "పరిమాణం x ధర"],
@@ -154,16 +167,6 @@ const words = {
 };
 
 const english = {
-  "errors.extraction_failed": "We could not read this bill.",
-  "errors.invalid_bill": "Please check the bill values.",
-  "errors.audit_failed": "The audit could not be completed.",
-  "errors.unsupported_file_type": "Please upload a PDF, JPG or PNG.",
-  "errors.file_too_large": "This file is too large.",
-  "errors.bill_changed": "You changed the bill. Update the report first.",
-  "errors.missing_required_fields": "Please fill in the required fields.",
-  "errors.unsupported_language": "This language is not supported.",
-  "errors.rate_limited": "The service is busy. Please try again shortly.",
-  "errors.service_unavailable": "The service is temporarily unavailable.",
   unit_rate: "Rate",
   admission_date: "Admission date",
   discharge_date: "Discharge date",
@@ -202,6 +205,14 @@ export function useLang() {
   const current = useSyncExternalStore(subscribe, () => lang);
 
   const t = (key) => {
+    const ui = locales[current].ui;
+
+    if (key.startsWith("errors.")) {
+      return (ui.errors[key.slice(7)] || ui.errors.service_unavailable)
+        .replace("{max_mb}", "10")
+        .replace("{max_pages}", "10");
+    }
+
     if (current === "en") {
       return english[key] || key;
     }
@@ -209,5 +220,5 @@ export function useLang() {
     return words[key]?.[current === "hi" ? 0 : 1] || key;
   };
 
-  return { lang: current, t };
+  return { lang: current, t, ui: locales[current].ui };
 }

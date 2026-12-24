@@ -52,16 +52,16 @@
         "date": "2026-12-25",
         "qty": 1,
         "unit_rate": "450.00",
-        "amount": "450.00",
+        "amount": "650.00",
         "confidence": 1.0
       }
     ],
-    "subtotal": "5450.00",
+    "subtotal": "5650.00",
     "discount": "0.00",
     "tax": "0.00",
-    "grand_total": "5450.00",
+    "grand_total": "5650.00",
     "advance": "1000.00",
-    "balance": "4450.00"
+    "balance": "4650.00"
   },
   "expected_flags": [
     {
@@ -71,7 +71,7 @@
       ]
     }
   ],
-  "calc_total": "0.00",
+  "calc_total": "200.00",
   "clarify_total": "0.00",
   "legit_note": "Missing discharge date; C7 and C8 must be skipped.",
   "obscured_fields": [

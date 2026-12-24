@@ -22,7 +22,10 @@ function AppContent() {
   const [editVersion, setEditVersion] = useState(0);
   const [auditedVersion, setAuditedVersion] = useState(null);
 
-  const { lang: language } = useLang();
+  // Per-flag patient choices: "checked against my bill" and "include in letter".
+  const [choices, setChoices] = useState({});
+
+  const { lang: language, ui } = useLang();
 
   const updateBill = (nextBill) => {
     setBill(nextBill);
@@ -35,9 +38,11 @@ function AppContent() {
     setReport(null);
     setEditVersion(0);
     setAuditedVersion(null);
+    setChoices({});
   };
 
   const saveReport = (data) => {
+    if (data.bill_hash !== report?.bill_hash) setChoices({});
     setReport(data);
     setAuditedVersion(editVersion);
   };
@@ -85,7 +90,8 @@ function AppContent() {
                 report={report}
                 reportIsStale={stale}
                 onAuditComplete={saveReport}
-                language={language}
+                choices={choices}
+                onChoicesChange={setChoices}
               />
             ) : (
               <Navigate to="/" replace />
@@ -97,7 +103,7 @@ function AppContent() {
           path="/letter"
           element={
             bill && report && !stale ? (
-              <Letter bill={bill} report={report} />
+              <Letter bill={bill} report={report} choices={choices} />
             ) : (
               <Navigate to="/report" replace />
             )
@@ -109,6 +115,11 @@ function AppContent() {
           element={<Navigate to="/" replace />}
         />
       </Routes>
+
+      <footer className="page limitations">
+        <p>{ui.limitations}</p>
+        <p>{ui.privacy}</p>
+      </footer>
     </>
   );
 }

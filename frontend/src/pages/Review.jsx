@@ -64,7 +64,7 @@ function Review({ bill, warnings = [], onBillChange }) {
       qty: null,
       unit_rate: null,
       amount: null,
-      confidence: 0,
+      confidence: 1,
     };
 
     onBillChange({
@@ -102,6 +102,11 @@ function Review({ bill, warnings = [], onBillChange }) {
       return;
     }
 
+    if (bill.items.every((item) => item.amount === null || item.amount === "")) {
+      setError(t("Please enter at least one amount."));
+      return;
+    }
+
     const clean = {
       ...bill,
       items: bill.items.map((item) => ({
@@ -135,31 +140,25 @@ function Review({ bill, warnings = [], onBillChange }) {
   };
 
   return (
-    <main className="page">
-      <h1
-  style={{
-    color: "#ffffff",
-    marginTop: "-100px",
-    marginBottom: "60px",
-    position: "relative",
-    zIndex: 1,
-  }}
->
-  {t("Review Your Bill")}
-</h1>
+    <main className="page review">
+      <h1>{t("Review Your Bill")}</h1>
 
-      <p style={{ color: "#000703" }}>
-  {t("Check the extracted details carefully and correct anything incorrect before running the audit.")}
-</p>
+      <p>{t("Check the extracted details carefully and correct anything incorrect before running the audit.")}</p>
 
       {warnings.length > 0 && (
         <section>
           <h3>{t("Extraction warnings")}</h3>
+          <p>{t("Some values could not be read. Check them against your bill.")}</p>
           <ul>
             {warnings.map((warning, index) => (
               <li key={`${warning.code}-${index}`}>
-                {warning.code}
-                {warning.field ? ` — ${warning.field}` : ""}
+                {[
+                  bill.items.find((item) => item.id === warning.item_id)?.description,
+                  warning.field && t(warning.field),
+                ]
+                  .filter(Boolean)
+                  .filter((value, i, all) => all.indexOf(value) === i)
+                  .join(": ")}
               </li>
             ))}
           </ul>
@@ -215,7 +214,7 @@ function Review({ bill, warnings = [], onBillChange }) {
           <table
             style={{
               width: "100%",
-              minWidth: "1050px",
+              minWidth: "900px",
               borderCollapse: "collapse",
               fontSize: "14px",
             }}
@@ -242,7 +241,14 @@ function Review({ bill, warnings = [], onBillChange }) {
 
             <tbody>
               {bill.items.map((item, index) => (
-                <tr key={item.id || index}>
+                <tr
+                  key={item.id || index}
+                  style={
+                    !item.id.startsWith("manual-") && item.confidence <= 0.6
+                      ? { background: "#fff7e6" }
+                      : undefined
+                  }
+                >
                   <td style={cellStyle}>{index + 1}</td>
 
                   <td style={cellStyle}>
@@ -339,11 +345,11 @@ function Review({ bill, warnings = [], onBillChange }) {
                   </td>
 
                   <td style={cellStyle}>
-                    {typeof item.confidence === "number"
-                      ? `${Math.round(item.confidence * 100)}%`
-                      : "N/A"}
+                    {item.id.startsWith("manual-")
+                      ? t("Typed by you")
+                      : `${Math.round(item.confidence * 100)}%`}
 
-                    {typeof item.confidence === "number" &&
+                    {!item.id.startsWith("manual-") &&
                       item.confidence <= 0.6 && (
                         <span
                           style={{

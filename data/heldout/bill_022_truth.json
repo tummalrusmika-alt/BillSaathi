@@ -83,7 +83,7 @@
     }
   ],
   "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "clarify_total": "600.00",
   "legit_note": "Missing rate; C1 must skip that item.",
   "obscured_fields": [
     "items.i4.unit_rate"

@@ -72,7 +72,7 @@
     }
   ],
   "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "clarify_total": "500.00",
   "legit_note": "Missing item date; C7 must skip the unreadable date.",
   "obscured_fields": [
     "items.i1.date"

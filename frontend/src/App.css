@@ -496,3 +496,43 @@ td input {
     padding: 0 14px;
   }
 }
+/* The review table needs more room than the other pages. */
+.page.review:has(input[type="date"]) {
+  max-width: 1240px;
+}
+
+.page.review td {
+  padding: 6px;
+}
+
+.limitations {
+  padding-top: 0;
+  padding-bottom: 30px;
+  font-size: 14px;
+}
+
+.page.limitations p {
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+
+@media print {
+  .page > :not(.letter-print),
+  .language-selector,
+  .limitations {
+    display: none;
+  }
+}
+
+/* Keep the review heading on the dark band. */
+body:has(.page.review) {
+  background: linear-gradient(var(--deep) 0 320px, #eef7f4 320px) no-repeat #eef7f4;
+}
+
+.page.review > h1 {
+  margin-bottom: 8px;
+}
+
+.page.review > h1 + p {
+  margin-bottom: 40px;
+}

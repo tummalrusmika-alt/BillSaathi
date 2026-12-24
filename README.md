@@ -12,6 +12,8 @@ The application extracts bill details, lets the patient review and correct them,
 - Extract bill details using the Gemini API.
 - Review and correct extracted information before the audit.
 - Run eight deterministic checks (C1–C8).
+- Mark each flag as checked against the bill, and choose which go in the letter.
+- Enter a bill by hand, or use a saved sample, if extraction is unavailable.
 - View audit results and calculation details.
 - Detect when a report is out of date after bill edits.
 - Generate clarification letters in English, Telugu, and Hindi.
@@ -139,15 +141,32 @@ API documentation: `http://127.0.0.1:8000/docs`
 - Use synthetic or properly authorised data for demonstrations and testing.
 - Avoid uploading real patient information to public repositories, issue trackers, or demo recordings.
 
-## Demo and testing notes
+## Tests and evaluation
 
-For a reliable demonstration, prepare:
-- One synthetic bill with no findings.
-- One synthetic bill containing examples of discrepancies.
-- A walkthrough that includes extraction, patient correction, audit, report review, and letter generation.
-- Examples of the English, Telugu, and Hindi letters.
+Run from the project root:
 
-Check the extraction output manually against the source bill. OCR and model-based extraction can make mistakes, especially with low-quality scans.
+```bash
+pytest                          # unit and API tests
+python -m datagen.validate_dataset
+python -m eval.rules_eval       # rules only, no API key needed
+python -m eval.extraction_eval --split dev      # needs GEMINI_API_KEY
+python -m eval.extraction_eval --split heldout
+```
+
+Extraction accuracy has not been measured with the current code. Run the two
+commands above and quote only those results.
+
+## Demo without the AI service
+
+"Try Discrepancy Sample" and "Try Clean Sample" load saved values, so the demo
+works when Gemini is unavailable. To show real extraction, open "View PDF",
+save the file and upload it. "Enter the bill myself" covers any other failure.
+
+## Known gaps
+
+- Hindi and Telugu text has not been signed off by a named fluent reviewer.
+- Voice on the report page uses the browser's voices. `/tts` is a placeholder
+  that returns a fixed English sample.
 
 ## Limitations
 

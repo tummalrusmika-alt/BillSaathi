@@ -58,7 +58,17 @@
       {
         "id": "i6",
         "category": "Lab",
-        "description": "Radiology imaging",
+        "description": "Radiology imaging scan",
+        "date": "2026-12-25",
+        "qty": 1,
+        "unit_rate": "450.00",
+        "amount": "450.00",
+        "confidence": 1.0
+      },
+      {
+        "id": "i7",
+        "category": "Lab",
+        "description": "Radiology imaging scans",
         "date": "2026-12-25",
         "qty": 1,
         "unit_rate": "450.00",
@@ -66,19 +76,19 @@
         "confidence": 1.0
       }
     ],
-    "subtotal": "9950.00",
+    "subtotal": "10400.00",
     "discount": "0.00",
     "tax": "0.00",
-    "grand_total": "9950.00",
+    "grand_total": "10400.00",
     "advance": "1000.00",
-    "balance": "8950.00"
+    "balance": "9400.00"
   },
   "expected_flags": [
     {
       "check": "C5",
       "item_ids": [
-        "i3",
-        "i6"
+        "i6",
+        "i7"
       ]
     },
     {
@@ -88,14 +98,21 @@
       ]
     },
     {
+      "check": "C7",
+      "item_ids": [
+        "i7"
+      ]
+    },
+    {
       "check": "C8",
       "item_ids": [
+        "i1",
         "i5"
       ]
     }
   ],
   "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "clarify_total": "4500.00",
   "legit_note": null,
   "obscured_fields": []
 }

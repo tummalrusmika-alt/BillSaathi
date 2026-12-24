@@ -48,7 +48,7 @@
       {
         "id": "i5",
         "category": "Lab",
-        "description": "Radiology imaging",
+        "description": "Radiology imaging scan",
         "date": "2026-12-25",
         "qty": 1,
         "unit_rate": "450.00",
@@ -58,7 +58,7 @@
       {
         "id": "i6",
         "category": "Lab",
-        "description": "Radiology scan",
+        "description": "Radiology imaging scans",
         "date": "2026-12-25",
         "qty": 1,
         "unit_rate": "450.00",
@@ -84,13 +84,18 @@
     {
       "check": "C7",
       "item_ids": [
-        "i5",
+        "i5"
+      ]
+    },
+    {
+      "check": "C7",
+      "item_ids": [
         "i6"
       ]
     }
   ],
   "calc_total": "0.00",
-  "clarify_total": "0.00",
+  "clarify_total": "900.00",
   "legit_note": null,
   "obscured_fields": []
 }
