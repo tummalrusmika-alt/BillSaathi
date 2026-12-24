@@ -109,7 +109,7 @@ cd ..
 
 ## Run the application
 
-From the project root, double-click `start.bat`.
+From the project root, write this in terminal     ".\start.bat."
 
 It opens separate command windows for:
 
