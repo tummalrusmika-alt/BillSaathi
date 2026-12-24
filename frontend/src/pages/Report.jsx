@@ -43,13 +43,6 @@ function Report({
     }
   };
 
-  // Fetch the same report again when the language changes.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (report && !reportIsStale && report.lang !== lang) runAudit();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
-
   const choice = (id) => choices[id] || { checked: false, include: true };
 
   const setChoice = (id, key, value) =>

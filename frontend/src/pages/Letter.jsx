@@ -45,7 +45,7 @@ function Letter({ bill, report, choices }) {
       });
 
       // English copy for the hospital, plus the patient's own language.
-      setLetter([["en", data.en], ...(data.local ? [[lang, data.local]] : [])]);
+      setLetter([...(data.local ? [[lang, data.local]] : []), ["en", data.en]]);
     } catch (err) {
       setError(err.message);
     } finally {

@@ -9,6 +9,7 @@ import Letter from "./pages/Letter";
 import Navbar from "./components/Navbar";
 import LanguageToggle from "./components/LanguageToggle";
 import { useLang, setLang } from "./services/i18n";
+import { postJson } from "./services/api";
 
 import "./App.css";
 
@@ -48,6 +49,24 @@ function AppContent() {
   };
 
   const stale = report !== null && auditedVersion !== editVersion;
+
+  // Translate the report whenever the language changes, on any page.
+  useEffect(() => {
+    if (!report || stale || report.lang === language) return;
+
+    let cancelled = false;
+
+    postJson("/api/audit", { bill, lang: language })
+      .then((data) => {
+        if (!cancelled) setReport(data);
+      })
+      .catch(() => {});
+
+    // Ignore a slow reply if the language changed again meanwhile.
+    return () => {
+      cancelled = true;
+    };
+  }, [language, report, stale, bill]);
 
   return (
     <>
