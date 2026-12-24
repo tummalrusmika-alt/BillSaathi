@@ -22,6 +22,7 @@ from .bill_service import calculate_bill_hash, verify_bill_hash  # noqa: E402
 from .letter import build_letter  # noqa: E402
 from .messages import LANGUAGES, localise  # noqa: E402
 from .rules import run_audit  # noqa: E402
+from .c9_insurance import find_c9_candidates
 
 app = FastAPI(
     title="BillSaathi API",
@@ -99,6 +100,7 @@ def extract_bill(file: UploadFile = File(...)):
         return error_response(502, "EXTRACTION_FAILED")
 
 
+
 @app.post("/api/audit")
 def audit_bill(payload: dict):
     bill, lang, error = parse_bill(payload)
@@ -107,6 +109,18 @@ def audit_bill(payload: dict):
 
     result = run_audit(bill)
     localise(result["flags"], lang)
+
+    # C9 stays separate from C1-C8.
+    bill_items = [
+        item.model_dump(mode="python")
+        for item in bill.items
+    ]
+
+    result["insurance_review_items"] = find_c9_candidates(
+        bill_items,
+        policy_exclusions=[],
+    )
+
     result["lang"] = lang
     result["bill_hash"] = calculate_bill_hash(bill)
     return result

@@ -96,7 +96,35 @@ function Report({
   return (
     <main className="page">
       <h1>{t("Bill Analysis Report")}</h1>
+      {report?.insurance_review_items?.length > 0 && (
+  <section className="summary">
+    <h2>{t("Insurance coverage to verify")}</h2>
 
+    <p>
+      {t(
+        "These items may need insurance coverage verification. They are not confirmed exclusions or recoverable amounts."
+      )}
+    </p>
+
+    {report.insurance_review_items.map((item) => (
+      <article key={item.item_id}>
+        <h3>{item.description}</h3>
+
+        <p>
+          {t("Amount")}: {money(item.amount)}
+        </p>
+
+        <p>{t(item.message)}</p>
+
+        <small>
+          {t(
+            "Verify this item against your actual policy wording and with your insurer."
+          )}
+        </small>
+      </article>
+    ))}
+  </section>
+)}
       <p>
         {t(
           "Review potential discrepancies. Every flagged entry should be verified."
