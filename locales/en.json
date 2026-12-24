@@ -1,4 +1,3 @@
-
 {
   "meta": {
     "code": "en",
@@ -45,7 +44,7 @@
     "close": "Close",
     "retry": "Try again",
     "privacy_notice": "Your file is sent to Google's Gemini service to read the bill. BillSaathi does not keep your bill. Please review our privacy information.",
-    "privacy": "BillSaathi does not keep your bill: files are processed in memory or deleted immediately, and bill details are not written to our logs. To read a bill, the file is sent to Google's Gemini service, which handles it under its own terms. For voice, the explanation text, which includes item names and amounts but never your name, is sent to the text-to-speech provider.",
+    "privacy": "BillSaathi does not keep your bill: files are processed in memory or deleted immediately, and bill details are not written to our logs. To read a bill, the file is sent to Google's Gemini service, which handles it under its own terms. Voice uses your browser's built-in speech feature. Depending on the browser, the explanation text, which includes item names and amounts but never your name, may be processed by the browser maker's speech service.",
     "limitations": "BillSaathi checks a bill you have confirmed against eight fixed rules and shows potential discrepancies for you to verify. It does not decide whether a charge is wrong, whether a hospital acted intentionally, or what you owe. Some flagged items may be legitimate. It does not replace advice from a billing professional, your insurer or a doctor. Our test results are on synthetic bills only.",
     "errors": {
       "unsupported_file_type": "Please upload a PDF, JPG or PNG file.",

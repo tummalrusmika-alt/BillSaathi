@@ -6,6 +6,7 @@ import te from "../../../locales/te.json";
 const locales = { en, hi, te };
 
 const words = {
+  "Review and confirm your bill before running the check.": ["जाँच से पहले अपना बिल देखें और पुष्टि करें।", "తనిఖీకి ముందు మీ బిల్లును సరిచూసి నిర్ధారించండి."],
   "Enter the bill myself": ["बिल खुद भरें", "బిల్లును నేనే నమోదు చేస్తాను"],
   "Want to try BillSaathi first?": ["पहले BillSaathi आज़माना चाहेंगे?", "ముందుగా BillSaathi ప్రయత్నిస్తారా?"],
   "Use a fictional sample hospital bill to explore the features.": ["सुविधाएँ देखने के लिए काल्पनिक नमूना बिल इस्तेमाल करें।", "ఫీచర్లు చూడటానికి కల్పిత నమూనా బిల్లును వాడండి."],

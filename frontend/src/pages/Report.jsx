@@ -13,6 +13,7 @@ function Report({
   bill,
   report,
   reportIsStale,
+  confirmed,
   onAuditComplete,
   choices,
   onChoicesChange,
@@ -31,6 +32,8 @@ function Report({
   }, [lang]);
 
   const runAudit = async () => {
+    if (!confirmed) return;
+
     setLoading(true);
     setError("");
 
@@ -106,7 +109,16 @@ function Report({
         </p>
       )}
 
-      <button type="button" onClick={runAudit} disabled={loading}>
+      {!confirmed && (
+        <p role="alert">
+          {t("Review and confirm your bill before running the check.")}{" "}
+          <button type="button" onClick={() => navigate("/review")}>
+            {t("Review Your Bill")}
+          </button>
+        </p>
+      )}
+
+      <button type="button" onClick={runAudit} disabled={loading || !confirmed}>
         {t(
           loading
             ? "Checking your bill..."
@@ -124,9 +136,9 @@ function Report({
 
       {report && !reportIsStale && (
         <>
-          <p>{ui.patient_confirmation}</p>
-
           <section className="summary">
+            <p>{ui.patient_confirmation}</p>
+
             <h3>{t("Calculation differences")}</h3>
             <p>{money(summary.calc_total)}</p>
 

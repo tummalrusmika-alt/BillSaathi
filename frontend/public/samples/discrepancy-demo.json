@@ -41,8 +41,8 @@
       "date": "2026-12-21",
       "qty": 1,
       "unit_rate": "700.00",
-      "amount": "700.00",
-      "confidence": 1.0
+      "amount": "100.00",
+      "confidence": 0.5
     },
     {
       "id": "i5",

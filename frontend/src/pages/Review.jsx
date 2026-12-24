@@ -30,7 +30,7 @@ const inputStyle = {
   boxSizing: "border-box",
 };
 
-function Review({ bill, warnings = [], onBillChange }) {
+function Review({ bill, warnings = [], onBillChange, onConfirm }) {
   const { t } = useLang();
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -135,7 +135,7 @@ function Review({ bill, warnings = [], onBillChange }) {
     });
 
     setError("");
-    onBillChange(clean);
+    onConfirm(clean);
     navigate("/report");
   };
 

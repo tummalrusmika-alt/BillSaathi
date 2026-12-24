@@ -19,6 +19,9 @@ function AppContent() {
   const [warnings, setWarnings] = useState([]);
   const [report, setReport] = useState(null);
 
+  // True only after the patient presses Confirm; any later edit resets it.
+  const [confirmed, setConfirmed] = useState(false);
+
   // Track bill edits so an old report cannot be used.
   const [editVersion, setEditVersion] = useState(0);
   const [auditedVersion, setAuditedVersion] = useState(null);
@@ -30,13 +33,20 @@ function AppContent() {
 
   const updateBill = (nextBill) => {
     setBill(nextBill);
+    setConfirmed(false);
     setEditVersion((version) => version + 1);
+  };
+
+  const confirmBill = (nextBill) => {
+    updateBill(nextBill);
+    setConfirmed(true);
   };
 
   const saveExtracted = (data) => {
     setBill(data.bill);
     setWarnings(Array.isArray(data.warnings) ? data.warnings : []);
     setReport(null);
+    setConfirmed(false);
     setEditVersion(0);
     setAuditedVersion(null);
     setChoices({});
@@ -93,6 +103,7 @@ function AppContent() {
                 bill={bill}
                 warnings={warnings}
                 onBillChange={updateBill}
+              onConfirm={confirmBill}
               />
             ) : (
               <Navigate to="/" replace />
@@ -108,6 +119,7 @@ function AppContent() {
                 bill={bill}
                 report={report}
                 reportIsStale={stale}
+                confirmed={confirmed}
                 onAuditComplete={saveReport}
                 choices={choices}
                 onChoicesChange={setChoices}
