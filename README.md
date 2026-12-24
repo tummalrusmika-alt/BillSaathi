@@ -36,8 +36,9 @@ The application extracts bill details, lets the patient review and correct them,
 
 ## Requirements
 
-- Python 3.10 or later
-- Node.js and npm
+- Python 3.11 or later
+- Node.js 20.19 or later
+- npm
 - Git
 - Gemini API key for bill extraction
 
@@ -88,14 +89,21 @@ From the project root, run:
 .\start.bat
 ```
 
-The application starts the backend and frontend in separate command windows.
+**Important: The first launch may take a little longer** because the launcher creates the Python environment and installs the required dependencies. Please wait and do not close the setup window while it is working.
+
+When startup completes, two command windows should be open:
+
+- **Backend window:** runs the FastAPI server.
+- **Frontend window:** runs the Vite development server.
+
+The launcher will try to open the application in your web browser automatically. Wait until the frontend command window displays its local URL (usually `http://localhost:5173`). If the browser opened before the frontend was ready, wait for that URL to appear and then refresh the browser page.
+
+Keep both command windows open while using BillSaathi. Closing either window will stop the corresponding server.
 
 - Backend: http://127.0.0.1:8000
-- Frontend: use the URL printed by Vite.
+- Frontend: http://localhost:5173
 - Health check: http://127.0.0.1:8000/health
 - API documentation: http://127.0.0.1:8000/docs
-
-Keep both server windows open while using the application.
 
 ## Typical workflow
 
