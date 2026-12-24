@@ -1,5 +1,6 @@
-
 # BillSaathi
+
+**Live application:** https://billsaathi-chi.vercel.app
 
 BillSaathi helps patients and their families understand hospital bills and prepare clarification requests for charges that may need verification.
 
@@ -84,9 +85,7 @@ cd ..
 From the project root, run:
 
 ```bash
-
 .\start.bat
-
 ```
 
 The application starts the backend and frontend in separate command windows.
