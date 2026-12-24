@@ -44,25 +44,33 @@ PARTY_LABELS = {
     "te": ("రోగి పేరు", "ఆసుపత్రి", "బిల్లు నంబర్", "పేర్కొనలేదు"),
 }
 
+CONFIRMATION_TEXT = {
+    "en": "I have checked the entries marked as checked against the bill. Please verify the details and supporting records.",
+    "hi": "मैंने बिल के साथ जाँची गई प्रविष्टियों को देखा है। कृपया विवरण और सहायक रिकॉर्ड की पुष्टि करें।",
+    "te": "బిల్లుతో సరిపోల్చి గుర్తించిన అంశాలను నేను పరిశీలించాను. దయచేసి వివరాలు మరియు సంబంధిత రికార్డులను నిర్ధారించండి.",
+}
 
-def build_letter(bill, patient_name, flags, lang):
+
+def build_letter(bill, patient_name, flags, lang, checked_flag_ids=None):
     """`flags` must already be localised to `lang`."""
     locale = load_locale(lang)
     text = locale["letter"]
     patient_label, hospital_label, bill_label, missing = PARTY_LABELS[lang]
     descriptions = {item.id: item.description for item in bill.items}
+    checked = set(checked_flag_ids or [])
 
     entries = []
     for number, flag in enumerate(flags, start=1):
         key = template_key(flag)
         lines = [f"{number}. {text['flag_check'].format(check=CHECK_NAMES[lang][key])}"]
-        # Whole-bill checks would otherwise list every item.
         if flag["check"] not in ("C2", "C3"):
             names = ", ".join(dict.fromkeys(descriptions[i] for i in flag["item_ids"]))
             lines.append("   " + text["flag_item"].format(item=names))
         lines.append("   " + flag["message"])
         lines.extend("   " + line for line in flag["calculation"])
         lines.append("   " + text["flag_amount"].format(amount=inr(flag["review_amount"])))
+        if flag["id"] in checked:
+            lines.append("   " + CONFIRMATION_TEXT[lang])
         entries.append("\n".join(lines))
 
     return "\n\n".join([

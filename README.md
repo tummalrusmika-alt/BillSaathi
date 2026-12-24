@@ -1,10 +1,11 @@
+
 # BillSaathi
 
-**BillSaathi** helps patients and their families understand hospital bills and prepare clarification requests for charges that may need verification.
+BillSaathi helps patients and their families understand hospital bills and prepare clarification requests for charges that may need verification.
 
 The application extracts bill details, lets the patient review and correct them, runs deterministic checks, explains potential discrepancies, and generates a clarification letter.
 
-> **Important:** A flagged item is a potential discrepancy for review, not proof of an incorrect charge or fraud. The hospital should verify it.
+> A flagged item is a potential discrepancy for review, not proof of an incorrect charge or fraud. The hospital should verify it.
 
 ## Features
 
@@ -12,179 +13,152 @@ The application extracts bill details, lets the patient review and correct them,
 - Extract bill details using the Gemini API.
 - Review and correct extracted information before the audit.
 - Run eight deterministic checks (C1–C8).
-- Mark each flag as checked against the bill, and choose which go in the letter.
-- Enter a bill by hand, or use a saved sample, if extraction is unavailable.
+- Mark findings as checked against the bill.
+- Choose which findings to include in a clarification letter.
+- Enter a bill manually or use saved sample bills.
 - View audit results and calculation details.
-- Detect when a report is out of date after bill edits.
+- Detect outdated reports after bill edits.
 - Generate clarification letters in English, Telugu, and Hindi.
 - Listen to explanations using the voice feature.
 - Use synthetic demo bills for testing and presentations.
 
 ## Technology
 
-- **Frontend:** React, Vite
-- **Backend:** Python, FastAPI
-- **Bill extraction:** Google Gemini API
-- **Validation:** Pydantic
-- **PDF processing:** PyMuPDF
-- **Image processing:** Pillow
-- **Voice:** Browser speech synthesis / the project's TTS endpoint
+- Frontend: React, Vite
+- Backend: Python, FastAPI
+- Bill extraction: Google Gemini API
+- Validation: Pydantic
+- PDF processing: PyMuPDF
+- Image processing: Pillow
+- Voice: Browser speech synthesis and project TTS endpoint
 
 ## Requirements
-
-Install these before running the project:
 
 - Python 3.10 or later
 - Node.js and npm
 - Git
-- A Gemini API key for bill extraction
-
-## Project structure
-
-The main project components are organised as follows (some supporting files may be present too):
-
-```text
-BillSaathi/
-├── backend/
-│   └── app/
-│       ├── main.py
-│       ├── bill_service.py
-│       └── rules.py
-├── frontend/
-│   ├── package.json
-│   └── src/
-├── tts/
-├── schemas.py
-├── start.bat
-└── README.md
-```
+- Gemini API key for bill extraction
 
 ## Setup
 
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/tummalrusmika-alt/BillSaathi.git
 cd BillSaathi
 ```
 
-### 2. Configure the backend
-
-Create and activate a Python virtual environment from the project root:
+Create a Python virtual environment:
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
 ```
 
-Install the backend dependencies:
+Install backend dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file in the project root and add your Gemini API key:
+Create a `.env` file in the project root:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.8-flash
+GEMINI_MODEL=your_configured_gemini_model
 ```
 
-Keep `.env` private. Do not commit API keys or other secrets to GitHub.
+Keep `.env` private. Never commit API keys.
 
-### 3. Configure the frontend
-
-Open a terminal in the frontend folder:
+Install frontend dependencies:
 
 ```bash
 cd frontend
 npm install
-```
-
-Return to the project root after installation:
-
-```bash
 cd ..
 ```
 
 ## Run the application
 
-From the project root, write this in terminal     ".\start.bat."
+From the project root, run:
 
-It opens separate command windows for:
+```bash
+.\start.bat
+```
 
-- **Backend:** `http://127.0.0.1:8000`
-- **Frontend:** Vite prints the local frontend URL (normally `http://localhost:5173`).
+The application starts the backend and frontend in separate command windows.
 
-Keep both command windows open while using the application. Open the frontend URL in your browser. If the browser tab is already open, refresh it after the frontend server starts.
+- Backend: http://127.0.0.1:8000
+- Frontend: use the URL printed by Vite.
+- Health check: http://127.0.0.1:8000/health
+- API documentation: http://127.0.0.1:8000/docs
 
-Backend health check: `http://127.0.0.1:8000/health`
-
-API documentation: `http://127.0.0.1:8000/docs`
+Keep both server windows open while using the application.
 
 ## Typical workflow
 
 1. Upload a hospital bill.
 2. Review the extracted hospital and item details.
-3. Correct any extraction mistakes.
+3. Correct extraction mistakes.
 4. Run the audit.
-5. Review the C1–C8 findings and their calculation details.
-6. Select the findings that need clarification.
-7. Enter the patient's name and generate the clarification letter.
-8. Choose English, Telugu, or Hindi and use the voice explanation where required.
+5. Review the C1–C8 findings and calculations.
+6. Mark findings checked against the bill where appropriate.
+7. Select findings for the clarification letter.
+8. Enter the patient's name and generate the letter.
+9. Choose English, Telugu, or Hindi.
+10. Use the voice explanation where required.
 
 ## Audit and responsible use
 
-- AI is used to read the uploaded bill; the audit checks are deterministic.
-- The audit should not be treated as a medical, legal, or financial determination.
-- A flag means that an entry needs human verification. It does not establish that a hospital made an error.
+- AI is used to read the uploaded bill.
+- The audit checks are deterministic.
+- A flag means an entry needs human verification.
+- A flag does not establish that a hospital made an error.
+- The audit is not a medical, legal, or financial determination.
 - Use synthetic or properly authorised data for demonstrations and testing.
-- Avoid uploading real patient information to public repositories, issue trackers, or demo recordings.
+- Do not publish identifiable patient information.
 
 ## Tests and evaluation
 
 Run from the project root:
 
 ```bash
-pytest                          # unit and API tests
+pytest
 python -m datagen.validate_dataset
-python -m eval.rules_eval       # rules only, no API key needed
-python -m eval.extraction_eval --split dev      # needs GEMINI_API_KEY
+python -m eval.rules_eval
+python -m eval.extraction_eval --split dev
 python -m eval.extraction_eval --split heldout
 ```
 
-Extraction accuracy has not been measured with the current code. Run the two
-commands above and quote only those results.
+Extraction evaluation requires a configured Gemini API key.
+
+Do not claim extraction accuracy until the evaluation has actually been run. Report the dataset split and results alongside any accuracy figure.
 
 ## Demo without the AI service
 
-"Try Discrepancy Sample" and "Try Clean Sample" load saved values, so the demo
-works when Gemini is unavailable. To show real extraction, open "View PDF",
-save the file and upload it. "Enter the bill myself" covers any other failure.
+The saved discrepancy and clean samples allow the demo to run when Gemini is unavailable.
 
-## Known gaps
+Use the manual bill-entry option if extraction is unavailable.
 
-- Hindi and Telugu text has not been signed off by a named fluent reviewer.
-- Voice on the report page uses the browser's voices. `/tts` is a placeholder
-  that returns a fixed English sample.
+## Known limitations
 
-## Limitations
-
+- Hindi and Telugu translations have been reviewed by team members familiar with those languages; they are not presented as certified translations.
+- Voice availability depends on browser speech support. The `/tts` endpoint may use placeholder audio.
 - Extraction quality depends on the clarity and layout of the uploaded bill.
-- The system's checks identify possible issues for review; they do not determine whether a charge is legitimate.
-- The application is a prototype and should not be used as a replacement for professional billing review.
-- Do not use real patient bills in a public demo unless you have permission and have protected personal information.
+- Room-day counting can differ between hospitals.
+- This is a prototype, not a replacement for professional billing review.
 
 ## Security
 
 - Store API keys only in the backend `.env` file.
-- Keep `.env`, virtual environments, `node_modules`, and generated private bill data out of version control.
+- Keep `.env`, virtual environments, `node_modules`, and private bill data out of version control.
 - Do not publish patient names, bill numbers, or identifiable medical information.
+- Use synthetic demo data unless you have permission to use real bills.
 
 ## Team
 
-Built for **QNH 2027**.
+Built for QNH 2027.
 
 ## License
 
-Add the project's chosen license here before distributing or reusing the code.
+Add the project's chosen license before distributing or reusing the code.

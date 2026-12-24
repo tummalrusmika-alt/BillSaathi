@@ -15,9 +15,11 @@ function Letter({ bill, report, choices }) {
     (flag) => choices[flag.id]?.include !== false
   );
 
+  const checkedFlagIds = included
+    .filter((flag) => choices[flag.id]?.checked === true)
+    .map((flag) => flag.id);
+
   useEffect(() => {
-    // A letter in the previous language must not stay on screen.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLetter(null);
   }, [lang]);
 
@@ -41,10 +43,10 @@ function Letter({ bill, report, choices }) {
         lang,
         bill_hash: report.bill_hash,
         flag_ids: included.map((flag) => flag.id),
+        checked_flag_ids: checkedFlagIds,
         patient: { name: patient.trim() },
       });
 
-      // English copy for the hospital, plus the patient's own language.
       setLetter([...(data.local ? [[lang, data.local]] : []), ["en", data.en]]);
     } catch (err) {
       setError(err.message);

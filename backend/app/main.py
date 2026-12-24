@@ -38,11 +38,13 @@ FILE_STATUS = {"FILE_TOO_LARGE": 413, "UNSUPPORTED_FILE_TYPE": 415}
 def error_response(status, code, details=None):
     return JSONResponse(
         status_code=status,
-        content={"error": {
-            "code": code,
-            "message_key": f"errors.{code.lower()}",
-            "details": details or {},
-        }},
+        content={
+            "error": {
+                "code": code,
+                "message_key": f"errors.{code.lower()}",
+                "details": details or {},
+            }
+        },
     )
 
 
@@ -55,7 +57,6 @@ def parse_bill(payload):
     try:
         bill = Bill.model_validate(payload.get("bill"))
     except ValidationError as exc:
-        # Field paths only: error details must never contain bill values.
         fields = [".".join(map(str, e["loc"])) for e in exc.errors()]
         return None, None, error_response(422, "INVALID_BILL", {"fields": fields})
 
@@ -94,7 +95,6 @@ def extract_bill(file: UploadFile = File(...)):
             {"max_mb": MAX_FILE_MB, "max_pages": MAX_PAGES},
         )
     except ExtractionError as exc:
-        # Log the error type only, never bill contents.
         logging.error("Extraction failed: %s %s", exc.code, exc.details.get("reason"))
         return error_response(502, "EXTRACTION_FAILED")
 
@@ -124,19 +124,43 @@ def create_letter(payload: dict):
     patient = payload.get("patient")
     name = str(patient.get("name", "")).strip() if isinstance(patient, dict) else ""
     selected = payload.get("flag_ids")
+    checked = payload.get("checked_flag_ids", [])
 
     if not name or not isinstance(selected, list) or not selected:
         return error_response(422, "MISSING_REQUIRED_FIELDS")
 
+    if (
+        any(not isinstance(flag_id, str) for flag_id in selected)
+        or len(selected) != len(set(selected))
+    ):
+        return error_response(422, "INVALID_FLAG")
+
+    if (
+        not isinstance(checked, list)
+        or any(not isinstance(flag_id, str) for flag_id in checked)
+        or len(checked) != len(set(checked))
+    ):
+        return error_response(422, "INVALID_FLAG")
+
     # Recompute flags on the server; never trust flag text from the client.
     flags = run_audit(bill)["flags"]
     known = {flag["id"] for flag in flags}
+
     if any(flag_id not in known for flag_id in selected):
+        return error_response(422, "INVALID_FLAG")
+
+    if any(flag_id not in selected for flag_id in checked):
         return error_response(422, "INVALID_FLAG")
 
     letters = {}
     for code in dict.fromkeys(("en", lang)):
         chosen = [dict(flag) for flag in flags if flag["id"] in selected]
-        letters[code] = build_letter(bill, name, localise(chosen, code), code)
+        letters[code] = build_letter(
+            bill,
+            name,
+            localise(chosen, code),
+            code,
+            checked_flag_ids=checked,
+        )
 
     return {"en": letters["en"], "local": letters[lang] if lang != "en" else None}
