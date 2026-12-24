@@ -1,6 +1,7 @@
 import { useLang } from "../services/i18n";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { readCheck } from "../services/readCheck";
 
 const categories = [
   "Room",
@@ -42,6 +43,8 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
       </main>
     );
   }
+
+  const hints = readCheck(bill);
 
   const updateField = (field, value) => {
     onBillChange({ ...bill, [field]: value });
@@ -163,6 +166,12 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
             ))}
           </ul>
         </section>
+      )}
+
+      {hints.count > 0 && (
+        <p role="status" style={noticeStyle}>
+          {t("The highlighted values do not add up. Compare them with your paper bill. Change a value only if your bill shows something different.")}
+        </p>
       )}
 
       <section>
@@ -295,7 +304,8 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
 
                   <td style={cellStyle}>
                     <input
-                      style={{ ...inputStyle, minWidth: "65px" }}
+                      style={{ ...inputStyle, minWidth: "65px", ...(hints.items[item.id] && hintStyle) }}
+                      aria-invalid={Boolean(hints.items[item.id])}
                       type="number"
                       min="0"
                       step="any"
@@ -312,7 +322,8 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
 
                   <td style={cellStyle}>
                     <input
-                      style={inputStyle}
+                      style={{ ...inputStyle, ...(hints.items[item.id] && hintStyle) }}
+                      aria-invalid={Boolean(hints.items[item.id])}
                       type="number"
                       min="0"
                       step="0.01"
@@ -329,7 +340,8 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
 
                   <td style={cellStyle}>
                     <input
-                      style={inputStyle}
+                      style={{ ...inputStyle, ...(hints.items[item.id] && hintStyle) }}
+                      aria-invalid={Boolean(hints.items[item.id])}
                       type="number"
                       min="0"
                       step="0.01"
@@ -395,7 +407,8 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
             </label>
 
             <input
-              style={inputStyle}
+              style={{ ...inputStyle, ...(hints.totals.has(field) && hintStyle) }}
+              aria-invalid={hints.totals.has(field)}
               type="number"
               min="0"
               step="0.01"
@@ -423,6 +436,15 @@ function Review({ bill, warnings = [], onBillChange, onConfirm }) {
     </main>
   );
 }
+
+const hintStyle = { border: "2px solid #b45309", background: "#fff7e6" };
+
+const noticeStyle = {
+  borderLeft: "5px solid #b45309",
+  background: "#fff7e6",
+  color: "#1f2937",
+  padding: "12px 14px",
+};
 
 const cellStyle = {
   padding: "8px",

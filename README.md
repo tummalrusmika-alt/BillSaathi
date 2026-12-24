@@ -13,6 +13,7 @@ The application extracts bill details, lets the patient review and correct them,
 - Extract bill details using the Gemini API.
 - Review and correct extracted information before the audit.
 - Run eight deterministic checks (C1–C8).
+- Highlight values that do not add up on the review screen, before the patient confirms.
 - Mark findings as checked against the bill.
 - Choose which findings to include in a clarification letter.
 - Enter a bill manually or use saved sample bills.
@@ -83,7 +84,9 @@ cd ..
 From the project root, run:
 
 ```bash
+
 .\start.bat
+
 ```
 
 The application starts the backend and frontend in separate command windows.
@@ -142,7 +145,7 @@ Use the manual bill-entry option if extraction is unavailable.
 
 ## Known limitations
 
-- Hindi and Telugu translations have been reviewed by team members familiar with those languages; they are not presented as certified translations.
+- Hindi and Telugu translations are marked beta: no named reviewer has signed them off yet.
 - Voice availability depends on browser speech support. The `/tts` endpoint may use placeholder audio.
 - Extraction quality depends on the clarity and layout of the uploaded bill.
 - Room-day counting can differ between hospitals.
