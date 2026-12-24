@@ -1,10 +1,18 @@
+
 const OFFLINE = "errors.service_unavailable";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(
+  /\/+$/,
+  ""
+);
 
 export async function api(path, options) {
   let response;
 
+  const endpoint = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+
   try {
-    response = await fetch(path, options);
+    response = await fetch(endpoint, options);
   } catch {
     throw new Error(OFFLINE);
   }

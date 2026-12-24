@@ -1,27 +1,29 @@
+
 import logging
 
 from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI, File, UploadFile  # noqa: E402
-from fastapi.responses import JSONResponse  # noqa: E402
-from pydantic import ValidationError  # noqa: E402
+from fastapi import FastAPI, File, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 
-from extraction.errors import ExtractionError  # noqa: E402
-from extraction.file_validator import (  # noqa: E402
+from extraction.errors import ExtractionError
+from extraction.file_validator import (
     MAX_FILE_MB,
     MAX_PAGES,
     FileValidationError,
 )
-from extraction.pipeline import ExtractionPipeline  # noqa: E402
-from schemas import Bill  # noqa: E402
-from tts.router import router as tts_router  # noqa: E402
+from extraction.pipeline import ExtractionPipeline
+from schemas import Bill
+from tts.router import router as tts_router
 
-from .bill_service import calculate_bill_hash, verify_bill_hash  # noqa: E402
-from .letter import build_letter  # noqa: E402
-from .messages import LANGUAGES, localise  # noqa: E402
-from .rules import run_audit  # noqa: E402
+from .bill_service import calculate_bill_hash, verify_bill_hash
+from .letter import build_letter
+from .messages import LANGUAGES, localise
+from .rules import run_audit
 from .c9_insurance import find_c9_candidates
 
 app = FastAPI(
@@ -29,6 +31,15 @@ app = FastAPI(
     description="Hospital bill understanding and clarification",
     version="2.1.0",
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(tts_router)
 
 pipeline = ExtractionPipeline()
@@ -98,7 +109,6 @@ def extract_bill(file: UploadFile = File(...)):
     except ExtractionError as exc:
         logging.error("Extraction failed: %s %s", exc.code, exc.details.get("reason"))
         return error_response(502, "EXTRACTION_FAILED")
-
 
 
 @app.post("/api/audit")
