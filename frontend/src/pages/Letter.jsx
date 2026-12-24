@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
 import { useLang } from "../services/i18n";
 import { postJson } from "../services/api";
 
@@ -18,10 +19,6 @@ function Letter({ bill, report, choices }) {
   const checkedFlagIds = included
     .filter((flag) => choices[flag.id]?.checked === true)
     .map((flag) => flag.id);
-
-  useEffect(() => {
-    setLetter(null);
-  }, [lang]);
 
   const generateLetter = async () => {
     if (!patient.trim()) {
@@ -47,13 +44,21 @@ function Letter({ bill, report, choices }) {
         patient: { name: patient.trim() },
       });
 
-      setLetter([...(data.local ? [[lang, data.local]] : []), ["en", data.en]]);
+      setLetter({
+        lang,
+        entries: [
+          ...(data.local ? [[lang, data.local]] : []),
+          ["en", data.en],
+        ],
+      });
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   };
+
+  const visibleLetter = letter?.lang === lang ? letter.entries : null;
 
   return (
     <main className="page">
@@ -94,10 +99,10 @@ function Letter({ bill, report, choices }) {
         </p>
       )}
 
-      {letter && (
+      {visibleLetter && (
         <>
           <section className="letter-print">
-            {letter.map(([code, text]) => (
+            {visibleLetter.map(([code, text]) => (
               <article key={code} lang={code}>
                 <h3>
                   {t("Letter Preview")} ({languageNames[code]})
