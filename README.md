@@ -52,25 +52,25 @@ cd BillSaathi
 
 ## Run the application
 
-From the project root, double-click `start.bat` or run:
+Open a terminal in the BillSaathi project root folder and run:
 
 ```bat
 .\start.bat
 ```
 
-The launcher handles the setup and startup automatically:
+The launcher handles setup and startup automatically:
 
 1. Checks that Python, Node.js, and npm are installed.
 2. Creates the Python virtual environment if it does not exist.
 3. Installs the backend dependencies.
-4. Creates the `.env` file on the first run and opens it in Notepad. Add your Gemini API key, save the file, close Notepad, and press a key in the command window to continue.
+4. On the first run, creates the `.env` file and opens it in Notepad. Add your Gemini API key, save the file, close Notepad, and press a key in the terminal to continue.
 5. Installs frontend dependencies if they are not already installed.
 6. Starts the backend and frontend in separate command windows.
 7. Opens BillSaathi in your default web browser.
 
-**The first launch can take a few minutes** while dependencies are installed. Let the process finish and do not close the setup window or either server window. On later launches, the existing environment and dependencies are reused, so startup should be quicker.
+**The first launch can take a few minutes** while dependencies are installed. Let the process finish and do not close the setup terminal or either server window. On later launches, the existing environment and dependencies are reused, so startup should be quicker.
 
-If the browser opens before the frontend is ready, wait briefly for the frontend command window to display its local URL, then refresh the browser page.
+If the browser opens before the frontend is ready, wait for the frontend command window to display its local URL, then refresh the browser page.
 
 Keep both the backend and frontend command windows open while using the application. Closing them stops the local servers.
 
