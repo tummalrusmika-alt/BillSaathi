@@ -82,10 +82,18 @@ function Upload({ onExtracted }) {
     });
 
   const openSample = (name) =>
-    run(async () => ({
-      bill: await api(`/samples/${name}.json`),
+  run(async () => {
+    const response = await fetch(`/samples/${name}.json`);
+
+    if (!response.ok) {
+      throw new Error("Could not load the sample bill. Please try again.");
+    }
+
+    return {
+      bill: await response.json(),
       warnings: [],
-    }));
+    };
+  });
 
   return (
     <main className="page">
