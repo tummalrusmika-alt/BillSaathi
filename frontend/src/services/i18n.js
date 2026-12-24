@@ -142,6 +142,7 @@ const words = {
   "You changed the bill. This report is out of date.": ["आपने बिल बदला है। यह रिपोर्ट पुरानी है।", "మీరు బిల్లు మార్చారు. ఈ నివేదిక పాతది."],
   "Include in letter": ["पत्र में शामिल करें", "లేఖలో చేర్చండి"],
   "Items checked": ["जाँचे गए आइटम", "తనిఖీ చేసిన అంశాలు"],
+  "English copy for the hospital": ["अस्पताल के लिए अंग्रेज़ी प्रति", "ఆసుపత్రి కోసం ఇంగ్లీష్ ప్రతి"],
   "BillSaathi does not decide whether a charge is wrong or what you owe. Some flagged items may be legitimate.": ["BillSaathi यह तय नहीं करता कि कोई शुल्क गलत है या आपको कितना देना है। कुछ चिह्नित आइटम सही भी हो सकते हैं।", "ఏ ఛార్జీ తప్పో, మీరు ఎంత చెల్లించాలో BillSaathi నిర్ణయించదు. కొన్ని గుర్తించిన అంశాలు సరైనవే కావచ్చు."],
   "Update Report": ["रिपोर्ट अपडेट करें", "నివేదిక నవీకరించండి"],
   "Request for Bill Clarification": ["बिल स्पष्टीकरण का अनुरोध", "బిల్లు వివరణ కోసం అభ్యర్థన"],

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useLang } from "../services/i18n";
 import { postJson } from "../services/api";
@@ -102,23 +101,35 @@ function Letter({ bill, report, choices }) {
       {visibleLetter && (
         <>
           <section className="letter-print">
-            {visibleLetter.map(([code, text]) => (
-              <article key={code} lang={code}>
-                <h3>
-                  {t("Letter Preview")} ({languageNames[code]})
-                </h3>
-                <pre
-                  style={{
-                    whiteSpace: "pre-wrap",
-                    fontFamily: "inherit",
-                    lineHeight: 1.7,
-                    overflowWrap: "anywhere",
-                  }}
-                >
-                  {text}
-                </pre>
-              </article>
-            ))}
+            {visibleLetter.map(([code, text], index) => {
+              const article = (
+                <article lang={code}>
+                  <h3>
+                    {t("Letter Preview")} ({languageNames[code]})
+                  </h3>
+                  <pre
+                    style={{
+                      whiteSpace: "pre-wrap",
+                      fontFamily: "inherit",
+                      lineHeight: 1.7,
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {text}
+                  </pre>
+                </article>
+              );
+
+              // The selected language shows first; the English copy opens on request.
+              return index === 0 ? (
+                <div key={code}>{article}</div>
+              ) : (
+                <details key={code}>
+                  <summary>{t("English copy for the hospital")}</summary>
+                  {article}
+                </details>
+              );
+            })}
           </section>
 
           <button type="button" onClick={() => window.print()}>

@@ -60,9 +60,17 @@ function AppContent() {
 
   const stale = report !== null && auditedVersion !== editVersion;
 
+  // The report in the selected language, switched instantly.
+  const shownReport = report && {
+    ...report,
+    flags: report.flags.map((flag) => ({ ...flag, ...flag.i18n?.[language] })),
+  };
+
   // Translate the report whenever the language changes, on any page.
   useEffect(() => {
     if (!report || stale || report.lang === language) return;
+    // Newer replies already carry every language, so no request is needed.
+    if (report.flags.every((flag) => flag.i18n)) return;
 
     let cancelled = false;
 
@@ -117,7 +125,7 @@ function AppContent() {
             bill ? (
               <Report
                 bill={bill}
-                report={report}
+                report={shownReport}
                 reportIsStale={stale}
                 confirmed={confirmed}
                 onAuditComplete={saveReport}
@@ -134,7 +142,7 @@ function AppContent() {
           path="/letter"
           element={
             bill && report && !stale ? (
-              <Letter bill={bill} report={report} choices={choices} />
+              <Letter bill={bill} report={shownReport} choices={choices} />
             ) : (
               <Navigate to="/report" replace />
             )

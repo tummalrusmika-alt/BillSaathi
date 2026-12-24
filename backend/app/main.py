@@ -1,4 +1,3 @@
-
 import logging
 
 from dotenv import load_dotenv
@@ -118,6 +117,17 @@ def audit_bill(payload: dict):
         return error
 
     result = run_audit(bill)
+
+    # Send every language at once so the page can switch without another request.
+    for flag in result["flags"]:
+        flag["i18n"] = {}
+        for code in LANGUAGES:
+            text = localise([dict(flag)], code)[0]
+            flag["i18n"][code] = {
+                "message": text["message"],
+                "calculation": text["calculation"],
+            }
+
     localise(result["flags"], lang)
 
     # C9 stays separate from C1-C8.
