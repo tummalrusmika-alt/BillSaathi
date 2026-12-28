@@ -1,5 +1,6 @@
-
 # BillSaathi
+
+**Live application:** https://billsaathi-chi.vercel.app
 
 BillSaathi helps patients and their families understand hospital bills and prepare clarification requests for charges that may need verification.
 
@@ -35,68 +36,48 @@ The application extracts bill details, lets the patient review and correct them,
 
 ## Requirements
 
-- Python 3.10 or later
-- Node.js and npm
-- Git
+- Windows
+- Python 3.11 or later
+- Node.js 20.19 or later (includes npm)
 - Gemini API key for bill extraction
 
 ## Setup
 
-Clone the repository:
+Clone or download the repository:
 
 ```bash
 git clone https://github.com/tummalrusmika-alt/BillSaathi.git
 cd BillSaathi
 ```
 
-Create a Python virtual environment:
-
-```bash
-python -m venv .venv
-.venv\Scripts\activate
-```
-
-Install backend dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=your_configured_gemini_model
-```
-
-Keep `.env` private. Never commit API keys.
-
-Install frontend dependencies:
-
-```bash
-cd frontend
-npm install
-cd ..
-```
-
 ## Run the application
 
-From the project root, run:
+Open a terminal in the BillSaathi project root folder and run:
 
-```bash
-
+```bat
 .\start.bat
-
 ```
 
-The application starts the backend and frontend in separate command windows.
+The launcher handles setup and startup automatically:
+
+1. Checks that Python, Node.js, and npm are installed.
+2. Creates the Python virtual environment if it does not exist.
+3. Installs the backend dependencies.
+4. On the first run, creates the `.env` file and opens it in Notepad. Add your Gemini API key, save the file, close Notepad, and press a key in the terminal to continue.
+5. Installs frontend dependencies if they are not already installed.
+6. Starts the backend and frontend in separate command windows.
+7. Opens BillSaathi in your default web browser.
+
+**The first launch can take a few minutes** while dependencies are installed. Let the process finish and do not close the setup terminal or either server window. On later launches, the existing environment and dependencies are reused, so startup should be quicker.
+
+If the browser opens before the frontend is ready, wait for the frontend command window to display its local URL, then refresh the browser page.
+
+Keep both the backend and frontend command windows open while using the application. Closing them stops the local servers.
 
 - Backend: http://127.0.0.1:8000
-- Frontend: use the URL printed by Vite.
+- Frontend: http://localhost:5173
 - Health check: http://127.0.0.1:8000/health
 - API documentation: http://127.0.0.1:8000/docs
-
-Keep both server windows open while using the application.
 
 ## Typical workflow
 
