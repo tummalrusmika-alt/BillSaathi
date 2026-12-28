@@ -1,4 +1,5 @@
 import { useLang } from "../services/i18n";
+import FlagQuestions from "../components/FlagQuestions";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { postJson } from "../services/api";
@@ -208,6 +209,8 @@ function Report({
                   {t("Linked with")}: #{flag.related_flag_ids.map(numberOf).join(", #")}
                 </p>
               )}
+
+              <FlagQuestions flag={flag} lang={lang} />
 
               {[
                 ["checked", ui.checked_against_bill],
